@@ -119,7 +119,7 @@ phrases curées** :
 | Lot 3 (v6, ce livrable) | Génération combinatoire pour **Action ou Vérité (1 500/catégorie) et Tribunal (1 500/catégorie)** — 12 000 contenus supplémentaires | ✅ livré |
 | Lot 4 | Découper `questions.json` par mode/catégorie et brancher le chargement à la demande côté app (fichier devenu trop lourd pour un import unique) | ✅ livré (2026-09-23) |
 | Lot 5 | Monter *Tu Préfères* à 5 000+ par catégorie (nouvelles banques de phrases, sources supplémentaires, dédoublonnage sémantique pas seulement textuel) | ✅ livré (2026-09-23) : 1300/case, 5200/catégorie, 20 800 au total — voir §7.3 |
-| Lot 6 | Diversifier le Tribunal avec des banques de phrases qui lui sont propres plutôt que la réutilisation habillée de *Tu Préfères* | à faire dans la nouvelle session |
+| Lot 6 | Diversifier le Tribunal avec des banques de phrases qui lui sont propres plutôt que la réutilisation habillée de *Tu Préfères* | ✅ livré (2026-09-23) — voir §7.4 |
 | Lot 7 | Passe de relecture qualité sur un échantillon des contenus générés, retrait/réécriture des moins percutants | à faire dans la nouvelle session |
 
 ### 7.3 Méthode Lot 5 (v7) — extension de *Tu Préfères* à 1 300/case
@@ -140,6 +140,29 @@ ont été complétés jusqu'à 1 300 par case (5 200/catégorie, 20 800 au total
 - Même limite assumée qu'en v5/v6 : certaines combinaisons peuvent sembler génériques —
   la relecture qualité (Lot 7) reste le bon moment pour trier/retravailler les cases les
   plus jouées.
+
+### 7.4 Méthode Lot 6 (v8) — banques dédiées pour le Tribunal
+
+Constat de départ : le Tribunal (Lot 3/v6) réutilisait à 100 % les mêmes phrases que
+*Tu Préfères*, seule l'habillage textuel (« L'Accusé doit trancher devant le Tribunal... »)
+différait — vérifié par script (recouvrement exact des pools de phrases par case).
+
+Pour les 16 cases (4 catégories × 4 paliers), les 375 dilemmes Tribunal existants ont été
+**intégralement remplacés** par du contenu généré à partir de banques 100 % nouvelles :
+
+- Une banque d'environ 30 phrases autonomes a été rédigée pour chaque case, dans un
+  registre propre au Tribunal (aveu/défense — « avouer que... », « défendre un proche
+  accusé de... ») plutôt que le registre « préférence » de *Tu Préfères*, calibrée sur la
+  même intensité par palier (léger en palier 1, jusqu'à dilemmes moraux extrêmes en
+  palier 4).
+- Les 4 habillages déjà en place (« L'Accusé doit trancher devant le Tribunal... », etc.)
+  sont conservés et tournent sur les nouvelles paires.
+- Combinaison par paires (C(30,2)=435 combinaisons possibles par case, largement au-dessus
+  des 375 nécessaires) ; les nouvelles entrées portent `"source": "genere-combinatoire-v8"`.
+- Vérifié par script : zéro recouvrement de phrase avec les banques *Tu Préfères* des mêmes
+  fichiers, zéro `id`/`texte` dupliqué sur les 6 000 entrées Tribunal.
+- Même limite assumée qu'aux lots précédents : la relecture qualité (Lot 7) reste le bon
+  moment pour retravailler les cases les plus jouées.
 
 ## 8. Architecture des données — interface TypeScript
 
