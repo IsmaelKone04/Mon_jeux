@@ -11,7 +11,12 @@ export function useReglages() {
   useEffect(() => {
     AsyncStorage.getItem(CLE_STOCKAGE)
       .then((brut) => {
-        if (brut) setReglages({ ...REGLAGES_PAR_DEFAUT, ...JSON.parse(brut) });
+        if (!brut) return;
+        try {
+          setReglages({ ...REGLAGES_PAR_DEFAUT, ...JSON.parse(brut) });
+        } catch {
+          // réglages stockés corrompus : on garde les valeurs par défaut
+        }
       })
       .finally(() => setCharge(true));
   }, []);

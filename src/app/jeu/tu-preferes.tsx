@@ -9,13 +9,15 @@ import { donneesCategorie, mortSubite } from "@/data/questions";
 import { couleurs } from "@/theme/theme";
 import { useProgressionPalier } from "@/hooks/useProgressionPalier";
 import { useDemarragePartie, piocherSansRepetition } from "@/hooks/useHistoriqueSoiree";
+import { useQuestionsPersonnelles } from "@/hooks/useQuestionsPersonnelles";
 import { SelecteurPalier } from "@/components/SelecteurPalier";
 
 export default function EcranTuPreferes() {
   const { cat } = useLocalSearchParams<{ cat: Categorie }>();
   const { pret, reglages, palierInitial, memoriserPalier } = useDemarragePartie(cat);
+  const { charge: questionsPersoChargees, parCase: parCasePersonnelle } = useQuestionsPersonnelles(cat);
 
-  if (!pret) return <View style={styles.conteneur} />;
+  if (!pret || !questionsPersoChargees) return <View style={styles.conteneur} />;
 
   return (
     <PartieTuPreferes
@@ -23,6 +25,7 @@ export default function EcranTuPreferes() {
       reglages={reglages}
       palierInitial={palierInitial}
       memoriserPalier={memoriserPalier}
+      parCasePersonnelle={parCasePersonnelle}
     />
   );
 }
@@ -32,20 +35,27 @@ function PartieTuPreferes({
   reglages,
   palierInitial,
   memoriserPalier,
+  parCasePersonnelle,
 }: {
   cat: Categorie;
   reglages: Reglages;
   palierInitial?: PalierKey;
   memoriserPalier: (p: PalierKey) => void;
+  parCasePersonnelle: ReturnType<typeof useQuestionsPersonnelles>["parCase"];
 }) {
   const { palierActuel, tour, mode, tourSuivant, choisirPalierManuel, passerEnAuto, vientDeChangerDePalier } =
     useProgressionPalier(reglages.toursParPalier, palierInitial);
 
   useEffect(() => memoriserPalier(palierActuel), [palierActuel, memoriserPalier]);
 
+  const banqueTuPreferes = useCallback(
+    (p: PalierKey) => [...donneesCategorie(cat).tuPreferes[p], ...parCasePersonnelle("tuPreferes", p)],
+    [cat, parCasePersonnelle],
+  );
+
   const [enMortSubite, setEnMortSubite] = useState(false);
   const [dilemme, setDilemme] = useState(() =>
-    piocherSansRepetition(cat, palierActuel, "tuPreferes", donneesCategorie(cat).tuPreferes[palierActuel]),
+    piocherSansRepetition(cat, palierActuel, "tuPreferes", banqueTuPreferes(palierActuel)),
   );
   const [choix, setChoix] = useState<"A" | "B" | null>(null);
   const carteRef = useRef<View>(null);
@@ -67,12 +77,10 @@ function PartieTuPreferes({
       if (mortSubiteActive) {
         setDilemme(mortSubite[Math.floor(Math.random() * mortSubite.length)] ?? null);
       } else {
-        setDilemme(
-          piocherSansRepetition(cat, palierActuel, "tuPreferes", donneesCategorie(cat).tuPreferes[palierActuel]),
-        );
+        setDilemme(piocherSansRepetition(cat, palierActuel, "tuPreferes", banqueTuPreferes(palierActuel)));
       }
     },
-    [cat, palierActuel, enMortSubite],
+    [cat, palierActuel, enMortSubite, banqueTuPreferes],
   );
 
   const suivant = () => {

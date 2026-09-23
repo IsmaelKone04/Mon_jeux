@@ -7,13 +7,15 @@ import { donneesCategorie } from "@/data/questions";
 import { couleurs } from "@/theme/theme";
 import { useProgressionPalier } from "@/hooks/useProgressionPalier";
 import { useDemarragePartie, piocherSansRepetition } from "@/hooks/useHistoriqueSoiree";
+import { useQuestionsPersonnelles } from "@/hooks/useQuestionsPersonnelles";
 import { SelecteurPalier } from "@/components/SelecteurPalier";
 
 export default function EcranActionVerite() {
   const { cat } = useLocalSearchParams<{ cat: Categorie }>();
   const { pret, reglages, palierInitial, memoriserPalier } = useDemarragePartie(cat);
+  const { charge: questionsPersoChargees, parCase: parCasePersonnelle } = useQuestionsPersonnelles(cat);
 
-  if (!pret) return <View style={styles.conteneur} />;
+  if (!pret || !questionsPersoChargees) return <View style={styles.conteneur} />;
 
   return (
     <PartieActionVerite
@@ -21,6 +23,7 @@ export default function EcranActionVerite() {
       reglages={reglages}
       palierInitial={palierInitial}
       memoriserPalier={memoriserPalier}
+      parCasePersonnelle={parCasePersonnelle}
     />
   );
 }
@@ -30,11 +33,13 @@ function PartieActionVerite({
   reglages,
   palierInitial,
   memoriserPalier,
+  parCasePersonnelle,
 }: {
   cat: Categorie;
   reglages: Reglages;
   palierInitial?: PalierKey;
   memoriserPalier: (p: PalierKey) => void;
+  parCasePersonnelle: ReturnType<typeof useQuestionsPersonnelles>["parCase"];
 }) {
   const { palierActuel, tour, mode, tourSuivant, choisirPalierManuel, passerEnAuto, vientDeChangerDePalier } =
     useProgressionPalier(reglages.toursParPalier, palierInitial);
@@ -48,9 +53,13 @@ function PartieActionVerite({
   const choisirType = useCallback(
     (type: "action" | "verite") => {
       setTypeChoisi(type);
-      setDefi(piocherSansRepetition(cat, palierActuel, type, type === "action" ? cellule.actions : cellule.verites));
+      const banque = [
+        ...(type === "action" ? cellule.actions : cellule.verites),
+        ...parCasePersonnelle(type, palierActuel),
+      ];
+      setDefi(piocherSansRepetition(cat, palierActuel, type, banque));
     },
-    [cat, palierActuel, cellule],
+    [cat, palierActuel, cellule, parCasePersonnelle],
   );
 
   const suivant = () => {

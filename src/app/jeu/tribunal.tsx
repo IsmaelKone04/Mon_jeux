@@ -8,6 +8,7 @@ import { donneesCategorie, mortSubite } from "@/data/questions";
 import { couleurs } from "@/theme/theme";
 import { useProgressionPalier } from "@/hooks/useProgressionPalier";
 import { useDemarragePartie, piocherSansRepetition } from "@/hooks/useHistoriqueSoiree";
+import { useQuestionsPersonnelles } from "@/hooks/useQuestionsPersonnelles";
 import { SelecteurPalier } from "@/components/SelecteurPalier";
 import { jouerAlerteTimer } from "@/lib/sons";
 
@@ -35,8 +36,9 @@ function distribuerRoles(joueurs: string[]): Roles {
 export default function EcranTribunal() {
   const { cat, joueurs: joueursJson } = useLocalSearchParams<{ cat: Categorie; joueurs: string }>();
   const { pret, reglages, palierInitial, memoriserPalier } = useDemarragePartie(cat);
+  const { charge: questionsPersoChargees, parCase: parCasePersonnelle } = useQuestionsPersonnelles(cat);
 
-  if (!pret) return <View style={styles.conteneur} />;
+  if (!pret || !questionsPersoChargees) return <View style={styles.conteneur} />;
 
   return (
     <PartieTribunal
@@ -45,6 +47,7 @@ export default function EcranTribunal() {
       reglages={reglages}
       palierInitial={palierInitial}
       memoriserPalier={memoriserPalier}
+      parCasePersonnelle={parCasePersonnelle}
     />
   );
 }
@@ -55,14 +58,23 @@ function PartieTribunal({
   reglages,
   palierInitial,
   memoriserPalier,
+  parCasePersonnelle,
 }: {
   cat: Categorie;
   joueursJson: string;
   reglages: Reglages;
   palierInitial?: PalierKey;
   memoriserPalier: (p: PalierKey) => void;
+  parCasePersonnelle: ReturnType<typeof useQuestionsPersonnelles>["parCase"];
 }) {
-  const joueurs = useMemo<string[]>(() => JSON.parse(joueursJson ?? "[]"), [joueursJson]);
+  const joueurs = useMemo<string[]>(() => {
+    try {
+      const valeur = JSON.parse(joueursJson ?? "[]");
+      return Array.isArray(valeur) ? valeur : [];
+    } catch {
+      return [];
+    }
+  }, [joueursJson]);
   const dureePlaidoirie = reglages.dureePlaidoirie;
 
   const { palierActuel, tour, mode, tourSuivant, choisirPalierManuel, passerEnAuto, vientDeChangerDePalier } =
@@ -72,9 +84,12 @@ function PartieTribunal({
 
   const [roles, setRoles] = useState<Roles>(() => distribuerRoles(joueurs));
   const [enMortSubite, setEnMortSubite] = useState(false);
-  const [dilemme, setDilemme] = useState(() =>
-    piocherSansRepetition(cat, palierActuel, "tribunal", donneesCategorie(cat).tribunal[palierActuel]),
+  const banqueTribunal = useCallback(
+    (p: PalierKey) => [...donneesCategorie(cat).tribunal[p], ...parCasePersonnelle("tribunal", p)],
+    [cat, parCasePersonnelle],
   );
+
+  const [dilemme, setDilemme] = useState(() => piocherSansRepetition(cat, palierActuel, "tribunal", banqueTribunal(palierActuel)));
   const [avocatActif, setAvocatActif] = useState<"A" | "B" | null>(null);
   const [tempsRestant, setTempsRestant] = useState(dureePlaidoirie);
   const [score, setScore] = useState<Record<string, number>>({});
@@ -122,10 +137,10 @@ function PartieTribunal({
       if (mortSubiteActive) {
         setDilemme(mortSubite[Math.floor(Math.random() * mortSubite.length)] ?? null);
       } else {
-        setDilemme(piocherSansRepetition(cat, p, "tribunal", donneesCategorie(cat).tribunal[p]));
+        setDilemme(piocherSansRepetition(cat, p, "tribunal", banqueTribunal(p)));
       }
     },
-    [cat, enMortSubite],
+    [cat, enMortSubite, banqueTribunal],
   );
 
   const nouveauTour = () => {

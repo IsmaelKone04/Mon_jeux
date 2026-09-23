@@ -279,3 +279,37 @@ fonctionnalités du §2/§5 qui n'étaient pas encore implémentées côté app 
   fond sombre, texte sombre sur boutons accent clairs).
 - **Aucun mode payant** : décision explicite du porteur de projet (voir §6), aucune
   logique de paywall n'a été ajoutée.
+
+## 11. Audit sécurité, questions personnelles et tests (2026-09-23)
+
+Suite à une demande d'audit critique du porteur de projet, revue de sécurité et
+correctifs de robustesse, plus deux nouvelles fonctionnalités :
+
+- **Constat sécurité général** : l'app est 100 % locale — aucun backend, aucun appel
+  réseau, aucun compte utilisateur. Le seul flux sortant (bouton "Proposer une question")
+  ouvre le client mail natif du joueur, rien n'est envoyé par l'app elle-même. Surface
+  d'attaque très réduite.
+- **Correctifs de robustesse** : les `JSON.parse` sur les réglages stockés
+  (`useReglages.ts`) et sur les paramètres de route (`fin-de-soiree.tsx`,
+  `jeu/tribunal.tsx`) sont désormais protégés par un `try/catch`. Ces paramètres sont
+  atteignables via le schéma de deep link `monjeux://` déclaré dans `app.json` : un lien
+  malformé (externe ou stockage corrompu) ne fait donc plus planter l'app, il retombe sur
+  des valeurs par défaut.
+- **Prénoms Tribunal limités** : `maxLength` de 20 caractères sur la saisie des joueurs
+  (`jeu/tribunal-setup.tsx`), pour éviter qu'un prénom démesuré ne casse l'affichage du
+  score.
+- **Questions personnelles en local** (`src/hooks/useQuestionsPersonnelles.ts`,
+  `src/app/mes-questions.tsx`) : chaque joueur peut ajouter ses propres dilemmes/défis/
+  plaidoiries pour sa catégorie, stockés uniquement sur son appareil (AsyncStorage,
+  jamais transmis), mélangés au pool officiel de la case correspondante (catégorie ×
+  palier × mode) au moment de la pioche. Choix délibéré de ne pas construire de
+  fonctionnalité communautaire/partagée : cela demanderait un backend et une modération
+  de contenu, contraire au principe d'app 100 % hors-ligne.
+- **Tests unitaires** (Jest + `@testing-library/react-native`, `npm test`) : couvrent la
+  progression de palier (`useProgressionPalier`), la pioche anti-répétition
+  (`piocherSansRepetition`), les réglages persistés y compris la résilience à un contenu
+  AsyncStorage corrompu (`useReglages`), et les questions personnelles
+  (`useQuestionsPersonnelles`) — 20 tests.
+- **Historique anti-répétition persisté** : identifié comme amélioration future (le pool
+  "déjà vus" est actuellement en mémoire, perdu si l'app est tuée par l'OS) — décision du
+  porteur de projet de le durcir plus tard, pas dans ce lot.

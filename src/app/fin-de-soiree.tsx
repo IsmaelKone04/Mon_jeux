@@ -10,7 +10,14 @@ export default function EcranFinDeSoiree() {
     score?: string;
   }>();
 
-  const score = scoreJson ? (JSON.parse(scoreJson) as Record<string, number>) : {};
+  let score: Record<string, number> = {};
+  if (scoreJson) {
+    try {
+      score = JSON.parse(scoreJson);
+    } catch {
+      // paramètre de route invalide : on ignore le score
+    }
+  }
   const classement = Object.entries(score).sort((a, b) => b[1] - a[1]);
   const palierInfo = palier ? paliers[palier] : null;
 

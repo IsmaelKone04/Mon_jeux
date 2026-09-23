@@ -5,6 +5,7 @@ import type { Categorie } from "@/types/questions";
 import { couleurs } from "@/theme/theme";
 
 const MIN_JOUEURS = 4;
+const MAX_LONGUEUR_PRENOM = 20;
 
 export default function ConfigurationTribunal() {
   const { cat } = useLocalSearchParams<{ cat: Categorie }>();
@@ -40,6 +41,7 @@ export default function ConfigurationTribunal() {
               placeholderTextColor={couleurs.texteAttenue}
               value={item}
               onChangeText={(v) => modifier(index, v)}
+              maxLength={MAX_LONGUEUR_PRENOM}
             />
             {prenoms.length > MIN_JOUEURS && (
               <Pressable onPress={() => retirer(index)}>
