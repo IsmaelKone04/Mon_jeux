@@ -1,0 +1,172 @@
+# 📑 Cahier des charges V6 — « 3-en-1 Party Game »
+
+## 1. Objectifs et périmètre
+
+- **Concept** : une seule application mobile regroupant 3 jeux de soirée distincts — *Tu Préfères*, *Le Tribunal des Dilemmes*, *Action ou Vérité* — avec une identité visuelle commune.
+- **Plateformes** : cross-platform iOS et Android via **React Native + Expo** (Expo Router recommandé pour la navigation).
+- **Cible visuelle** : dark mode premium, cartes en dégradé vif (rouge/orange ↔ bleu), typographie ronde et bold, transitions fluides — cohérent avec les captures de référence fournies (fond noir, cartes "Tu préfères" à séparation diagonale rouge/bleu avec pastille "OU" au centre, tuiles de catégories en dégradés colorés avec icône + libellé).
+- **Correction v3 → v4** : le découpage "200 questions par palier par catégorie (800 par catégorie)" annoncé en v3 était irréaliste comme point de départ. Il devient un **objectif cible à long terme**, atteint progressivement (voir §7 Roadmap contenu).
+- **v4 → v5** : conformément aux captures de référence, la sélection manuelle du niveau reste possible en plus de la progression automatique (voir §3). Le contenu passe de 315 à **6 000 dilemmes Tu Préfères (1 500 par catégorie)**, complétés par méthode combinatoire à partir de banques de phrases (voir §7.1).
+- **v5 → v6** : les modes **Action ou Vérité** et **Le Tribunal des Dilemmes** sont portés à la même échelle par la même méthode : **1 500 questions par catégorie pour chacun des deux modes** (6 000 Actions+Vérités combinées, 6 000 dilemmes Tribunal), soit **18 000 contenus au total** dans `questions.json` toutes modes confondus. L'objectif 5 000+/catégorie sur *Tu Préfères* et une passe de relecture qualité restent pour la prochaine session dédiée (voir §7.2).
+
+## 2. Spécifications détaillées des 3 modes de jeu
+
+### 🅰️ Mode 1 : Tu Préfères
+- Dilemmes textuels (courts, longs, complexes) opposant un choix A et un choix B.
+- Écran carte : les deux choix s'affichent en deux blocs de couleur (rouge/orange en haut, bleu en bas ou côte à côte selon l'orientation), séparés par une pastille **« OU »**.
+- L'utilisateur touche un des deux blocs → animation de sélection (le bloc choisi se met en avant, l'autre s'estompe) + **pourcentage de vote communautaire** (réel si connecté au backend, sinon simulé de façon cohérente côté client tant que le vrai compteur n'existe pas — jamais un chiffre présenté comme réel s'il est inventé).
+- Bouton **partage** (icône déjà présente sur les maquettes) : génère une image de la carte du dilemme à partager en story.
+
+### 🏛️ Mode 2 : Le Tribunal des Dilemmes
+- Configuration : saisie des prénoms des joueurs (minimum 4).
+- Distribution automatique des rôles à chaque tour : 1 Accusé, 1 Avocat option A, 1 Avocat option B, le reste = Juges.
+- Un dilemme s'affiche (puisé dans le sous-ensemble `tribunal` de la banque de questions, réservé aux dilemmes suffisamment "débattables").
+- Timer séquentiel : 30 s de plaidoirie pour l'Avocat A, puis 30 s pour l'Avocat B, avec alerte sonore + vibration à 10 s restantes et à la fin.
+- L'Accusé valide son choix à l'écran ; les Juges votent dans la vraie vie pour désigner le meilleur avocat (point de victoire).
+- **Score de manche** affiché en fin de tour (nombre de victoires par joueur), rotation automatique des rôles au tour suivant pour que chacun passe par tous les rôles.
+
+### 🎭 Mode 3 : Action ou Vérité
+- Sélection aléatoire du joueur actif (roue animée ou tirage simple).
+- Écran de choix entre bouton **Action** et bouton **Vérité**.
+- Affichage du défi/de la question correspondante, tirée de `actionOuVerite[catégorie][palierN]`.
+- Bouton "Passer" limité (ex. 1 passe gratuite par joueur et par partie, configurable) pour éviter que le mode ne soit vidé de son intérêt.
+
+## 3. Système de difficulté & catégories
+
+### Catégories (thème de la soirée)
+Couple / Amis / Famille / Global (pioche aléatoire dans les 3 autres).
+
+### Progression automatique de la difficulté (mode par défaut)
+- La partie démarre toujours au **Palier 1** (Fun/Soft).
+- Compteur de tours global à la partie.
+- Tous les **10 tours**, passage automatique au palier supérieur (Palier 1 → 2 → 3 → 4/Mort Subite).
+- Écran de transition (visuel + son) à chaque changement de palier, ex. *"Attention, le jeu passe au niveau HARDCORE !"*.
+- **Palier 4 = Mort Subite** : au-delà du palier 4 normal, un pool dédié (`mortSubite`) peut être déclenché en fin de partie — réflexion limitée à 3 secondes, interdiction de justifier son choix, élimination en cas d'hésitation (règle spécifique au mode Tribunal, optionnelle en Tu Préfères).
+
+### Sélection manuelle du niveau (correction v5 — présente sur les captures)
+- Comme sur les captures de référence, l'écran d'accueil/menu doit toujours proposer un **choix explicite du palier** (tuiles ou liste "Palier 1" à "Palier 4"), en plus du mode auto.
+- Deux modes de partie au lancement : **"Mode Soirée" (auto, palier 1 → 4 progressif)** — comportement par défaut décrit ci-dessus — et **"Mode Libre" (manuel)** où le joueur choisit directement le palier de départ, voire verrouille un palier fixe pour toute la partie sans progression automatique.
+- Le palier choisi manuellement reste modifiable à tout moment depuis le menu en cours de partie (pas seulement au lancement), pour permettre de "remonter" ou "redescendre" l'intensité à la volée si le groupe le souhaite.
+
+## 4. Gestion des données
+
+- Fichier `questions.json` structuré ainsi (livré avec ce cahier des charges) :
+  - `tuPreferes[categorie][palierN]` → liste de dilemmes `{id, texte, choixA, choixB, source}` — **1 500 par catégorie**.
+  - `tribunal[categorie][palierN]` → dilemmes dédiés au mode Tribunal, habillés en scénario "L'Accusé doit trancher devant le Tribunal : tu préfères A ou B ?" — **1 500 par catégorie**. Générés depuis les mêmes banques de phrases que `tuPreferes` mais avec un habillage textuel différent (jamais de doublon exact), une repasse qualité pourra ensuite diversifier davantage les deux modes.
+  - `actionOuVerite[categorie][palierN]` → `{actions: [...], verites: [...]}` — **1 500 par catégorie au total (actions + vérités confondues)**.
+  - `mortSubite[]` → pool plat, hors paliers, pour la manche finale.
+  - `_meta` → compteurs et description de la structure, à garder synchronisés à chaque enrichissement du fichier.
+- Certains dilemmes complexes (scénarios narratifs, ex. Tribunal/Trolley) n'ont pas de split `choixA`/`choixB` propre (`null`) : l'écran doit alors afficher `texte` en entier avec un simple bouton "J'ai choisi" plutôt que deux cartes, ou reformuler à la main les cas prioritaires.
+- **Bouton Suggestion** : ouvre l'application mail native (Expo `MailComposer`, avec repli sur `Linking` si `MailComposer` indisponible) pré-remplie avec l'adresse du développeur, pour recevoir des idées de questions.
+
+## 5. Fonctionnalités ajoutées en v4 (au-delà de la v3)
+
+1. **Historique local de partie** (AsyncStorage) : dernier palier atteint, dilemmes déjà vus pour éviter les répétitions immédiates dans une même soirée (file tournante par catégorie/palier).
+2. **Mode "sans réseau" garanti** : toute la banque de questions est embarquée localement (`questions.json`) — aucune dépendance à une connexion internet pour jouer, condition nécessaire pour une appli de soirée.
+3. **Réglages de partie** : nombre de tours avant changement de palier (10 par défaut, ajustable), activer/désactiver le palier Mort Subite, activer/désactiver le son.
+4. **Accessibilité minimale** : taille de police des dilemmes adaptée à `AccessibilityInfo`/réglages système, contraste suffisant sur les dégradés de cartes (vérifié au moins sur les libellés blancs).
+5. **Écran de fin de soirée** récapitulatif (nombre de tours joués, palier atteint, éventuellement le score du Tribunal).
+
+## 6. Ce qui n'a pas été inventé (à valider par le porteur du projet)
+
+- Le **pourcentage de vote communautaire** visible sur les captures suppose un backend de comptage (API + base de données) qui n'existe pas encore : tant qu'il n'est pas branché, ne jamais afficher un chiffre comme s'il provenait d'utilisateurs réels.
+- L'offre **"Premium / Tout débloquer"** visible sur les captures (paywall, cartes thématiques Nourriture/Argent/Survie/École/Célébrités/Dégoutant, etc.) n'est pas spécifiée dans le brief d'origine : à confirmer si elle fait partie du périmètre v1 ou d'une itération ultérieure (monétisation).
+- Les icônes/thèmes de catégories visibles sur les captures (Nourriture, Argent, Célébrités, Dégoutant, Survie, École, etc.) semblent être un système de sous-thèmes plus fin que les 4 catégories Couple/Amis/Famille/Global du brief — à clarifier avant de les intégrer au modèle de données.
+
+## 7. Roadmap contenu (vers l'objectif 5 000+ par catégorie)
+
+### 7.1 Méthode utilisée pour atteindre 1 500/catégorie (lot v5)
+
+Écrire 6 000 dilemmes un par un n'était pas réaliste en une passe. La méthode retenue,
+courante pour ce genre de jeu, a été la **génération combinatoire à partir de banques de
+phrases curées** :
+- Pour chaque case (catégorie × palier), une banque d'environ 30 phrases auto-suffisantes
+  a été rédigée à la main (ex. palier 1 Couple : "avoir un partenaire qui te prépare le
+  petit-déjeuner au lit chaque dimanche", etc.), calibrée sur l'intensité et le thème
+  attendus.
+- Le moteur associe ensuite ces phrases deux à deux (`Tu préfères {A} ou {B} ?`) pour
+  produire jusqu'à ~435 dilemmes uniques par case (C(30,2)) sans jamais répéter exactement
+  le même texte.
+- Les entrées générées ainsi portent `"source": "genere-combinatoire-v5"` dans
+  `questions.json`, pour les distinguer des dilemmes d'origine ou rédigés un par un — utile
+  pour une future passe de relecture/tri qualité.
+- **Limite assumée** : certaines combinaisons peuvent sembler un peu génériques ou moins
+  percutantes qu'un dilemme écrit à la main pour un contexte précis. C'est le compromis
+  volume/qualité de ce lot ; une repasse éditoriale ciblée reste possible sur les cases les
+  plus jouées.
+- Le fichier `questions.json` pèse désormais **~7,6 Mo** (après l'ajout d'Action ou Vérité
+  et du Tribunal au même volume) : ce n'est plus raisonnable comme asset unique embarqué
+  tel quel dans le bundle Expo. **Un découpage devient nécessaire avant la mise en
+  production** — un fichier par mode (`tuPreferes.json`, `tribunal.json`,
+  `actionOuVerite.json`) ou par catégorie, chargé à la demande (`expo-asset` /
+  `require` dynamique ou fetch depuis les assets), plutôt qu'un seul import de 7,6 Mo au
+  démarrage.
+- Pour Action ou Vérité et le Tribunal, la même mécanique de combinaison par paires a été
+  utilisée : deux phrases autonomes rédigées à la main par case sont assemblées (ex. deux
+  actions reliées par "Ensuite,", deux vérités reliées par "Et aussi :", deux dilemmes
+  habillés en scénario de procès pour le Tribunal). Le Tribunal réutilise volontairement
+  les **mêmes banques de phrases** que *Tu Préfères* — habillées différemment pour ne
+  jamais produire de texte strictement identique — plutôt que d'en écrire un jeu
+  entièrement séparé : un choix de rendement assumé, à corriger dans une repasse qualité
+  si le porteur du projet préfère un contenu Tribunal totalement distinct.
+
+### 7.2 Suite prévue (prochaine session Claude Code dédiée)
+
+| Lot | Contenu | Statut |
+|---|---|---|
+| Lot 1 | Restructuration des ~200 dilemmes fournis + ~100 nouveaux (315 au total) | ✅ livré |
+| Lot 2 (v5) | Génération combinatoire pour atteindre **1 500 dilemmes Tu Préfères par catégorie (6 000 au total)** | ✅ livré |
+| Lot 3 (v6, ce livrable) | Génération combinatoire pour **Action ou Vérité (1 500/catégorie) et Tribunal (1 500/catégorie)** — 12 000 contenus supplémentaires | ✅ livré |
+| Lot 4 | Découper `questions.json` par mode/catégorie et brancher le chargement à la demande côté app (fichier devenu trop lourd pour un import unique) | à faire dans la nouvelle session |
+| Lot 5 | Monter *Tu Préfères* à 5 000+ par catégorie (nouvelles banques de phrases, sources supplémentaires, dédoublonnage sémantique pas seulement textuel) | à faire dans la nouvelle session |
+| Lot 6 | Diversifier le Tribunal avec des banques de phrases qui lui sont propres plutôt que la réutilisation habillée de *Tu Préfères* | à faire dans la nouvelle session |
+| Lot 7 | Passe de relecture qualité sur un échantillon des contenus générés, retrait/réécriture des moins percutants | à faire dans la nouvelle session |
+
+## 8. Architecture des données — interface TypeScript
+
+```ts
+type Categorie = "couple" | "amis" | "famille" | "global";
+type Palier = 1 | 2 | 3 | 4;
+
+interface DilemmeTuPreferes {
+  id: string;
+  texte: string;
+  choixA: string | null;
+  choixB: string | null;
+  source?: string;
+  tags?: string[];
+}
+
+interface DefiActionVerite {
+  id: string;
+  texte: string;
+}
+
+interface QuestionsData {
+  _meta: {
+    description: string;
+    structure: string;
+    categories: Categorie[];
+    paliers: Palier[];
+    totalTuPreferes: number;
+    totalTribunal: number;
+    totalActions: number;
+    totalVerites: number;
+    totalMortSubite: number;
+  };
+  tuPreferes: Record<Categorie, Record<`palier${Palier}`, DilemmeTuPreferes[]>>;
+  tribunal: Record<Categorie, Record<`palier${Palier}`, DilemmeTuPreferes[]>>;
+  actionOuVerite: Record<Categorie, Record<`palier${Palier}`, {
+    actions: DefiActionVerite[];
+    verites: DefiActionVerite[];
+  }>>;
+  mortSubite: DilemmeTuPreferes[];
+}
+```
+
+## 9. Méthode de travail (session Claude Code dédiée)
+
+- Communication en français, travail par étapes validées (diff montré avant d'enchaîner), rien n'est committé/poussé sans demande explicite.
+- **Aucune donnée inventée** présentée comme réelle (statistiques de vote, contenu utilisateur) — tout contenu de jeu ajouté (questions, textes) est assumé comme création éditoriale, pas une donnée factuelle.
+- Compte GitHub : **IsmaelKone04**. Dépôt : **Mon_jeux**. Jamais de mention de Claude/IA dans les auteurs de commit.
+- Environnement de dev : devcontainer Docker (Node/Expo), rebuild à chaque changement de dépendances.

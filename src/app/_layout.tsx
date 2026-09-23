@@ -1,0 +1,26 @@
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { couleurs } from "@/theme/theme";
+
+export default function RacineLayout() {
+  return (
+    <>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: couleurs.fond },
+          headerTintColor: couleurs.texte,
+          contentStyle: { backgroundColor: couleurs.fond },
+          headerShadowVisible: false,
+        }}
+      >
+        <Stack.Screen name="index" options={{ title: "Mon Jeu" }} />
+        <Stack.Screen name="categorie/[cat]" options={{ title: "Choisir un mode" }} />
+        <Stack.Screen name="jeu/tu-preferes" options={{ title: "Tu Préfères" }} />
+        <Stack.Screen name="jeu/action-verite" options={{ title: "Action ou Vérité" }} />
+        <Stack.Screen name="jeu/tribunal-setup" options={{ title: "Le Tribunal des Dilemmes" }} />
+        <Stack.Screen name="jeu/tribunal" options={{ title: "Le Tribunal des Dilemmes", headerBackVisible: false }} />
+      </Stack>
+    </>
+  );
+}
