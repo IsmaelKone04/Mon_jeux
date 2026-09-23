@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
 import type { Categorie } from "@/types/questions";
-import { questionsData } from "@/data/questions";
+import { donneesCategorie } from "@/data/questions";
 import { couleurs } from "@/theme/theme";
 import { useProgressionPalier } from "@/hooks/useProgressionPalier";
 import { SelecteurPalier } from "@/components/SelecteurPalier";
@@ -44,7 +44,7 @@ export default function EcranTribunal() {
     useProgressionPalier();
 
   const [roles, setRoles] = useState<Roles>(() => distribuerRoles(joueurs));
-  const [dilemme, setDilemme] = useState(() => piocher(questionsData.tribunal[cat][palierActuel]));
+  const [dilemme, setDilemme] = useState(() => piocher(donneesCategorie(cat).tribunal[palierActuel]));
   const [avocatActif, setAvocatActif] = useState<"A" | "B" | null>(null);
   const [tempsRestant, setTempsRestant] = useState(DUREE_PLAIDOIRIE);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -85,7 +85,7 @@ export default function EcranTribunal() {
     arreterTimer();
     tourSuivant();
     setRoles(distribuerRoles(joueurs));
-    setDilemme(piocher(questionsData.tribunal[cat][palierActuel]));
+    setDilemme(piocher(donneesCategorie(cat).tribunal[palierActuel]));
     setAvocatActif(null);
     setTempsRestant(DUREE_PLAIDOIRIE);
   };
@@ -97,7 +97,7 @@ export default function EcranTribunal() {
         mode={mode}
         onChoisir={(p) => {
           choisirPalierManuel(p);
-          setDilemme(piocher(questionsData.tribunal[cat][p]));
+          setDilemme(piocher(donneesCategorie(cat).tribunal[p]));
         }}
         onRepasserAuto={passerEnAuto}
       />

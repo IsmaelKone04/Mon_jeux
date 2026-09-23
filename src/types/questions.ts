@@ -50,3 +50,11 @@ export interface QuestionsData {
 }
 
 export type ModeJeu = "tuPreferes" | "tribunal" | "actionOuVerite";
+
+export interface DonneesCategorie {
+  tuPreferes: BanqueParPalier<DilemmeTuPreferes>;
+  tribunal: BanqueParPalier<DilemmeTribunal>;
+  actionOuVerite: Record<PalierKey, CelluleActionVerite>;
+}
+
+export type MetaQuestions = QuestionsData["_meta"];

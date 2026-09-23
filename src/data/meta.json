@@ -1,0 +1,86 @@
+{
+  "_meta": {
+    "description": "Banque de questions SIGFOR-style party game 3-en-1 (Tu Preferes / Tribunal des Dilemmes / Action ou Verite). Lot v5 : complement genere par combinaison de banques de phrases curees (methode combinatoire), voir champ source='genere-combinatoire-v5' sur les entrees concernees. Lot v6 : Action ou Verite et Tribunal portes a l'echelle par la meme methode combinatoire (voir source='genere-combinatoire-v6').",
+    "structure": "tuPreferes[categorie][palierN] (1500/categorie), tribunal[categorie][palierN] (1500/categorie, dilemmes dedies habilles en scenario Accuse/Avocats), actionOuVerite[categorie][palierN].actions|verites (1500/categorie combine), mortSubite[] (manche finale hors palier).",
+    "categories": [
+      "couple",
+      "amis",
+      "famille",
+      "global"
+    ],
+    "paliers": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "totalTuPreferes": 6000,
+    "totalTribunal": 6000,
+    "totalActions": 3008,
+    "totalVerites": 2992,
+    "totalMortSubite": 10,
+    "genereCombinatoire": true
+  },
+  "mortSubite": [
+    {
+      "id": "ms-001",
+      "texte": "Il y a un incendie : tu préfères laisser mourir ton père ou ton enfant ?",
+      "choixA": null,
+      "choixB": null
+    },
+    {
+      "id": "ms-002",
+      "texte": "Pour sauver ta famille, tu préfères tuer un inconnu de tes mains ou te couper une main toi-même ?",
+      "choixA": null,
+      "choixB": null
+    },
+    {
+      "id": "ms-003",
+      "texte": "Tu préfères apprendre que tu as été adopté ou apprendre que ton enfant n'est pas le tien ?",
+      "choixA": "apprendre que tu as été adopté",
+      "choixB": "apprendre que ton enfant n'est pas le tien"
+    },
+    {
+      "id": "ms-004",
+      "texte": "Un tueur te force à choisir : tu préfères recevoir une balle dans la tête ou laisser ton/ta partenaire la recevoir ?",
+      "choixA": null,
+      "choixB": null
+    },
+    {
+      "id": "ms-005",
+      "texte": "Tu préfères perdre tous tes souvenirs d'enfance ou perdre la mémoire de la personne que tu aimes ?",
+      "choixA": "perdre tous tes souvenirs d'enfance",
+      "choixB": "perdre la mémoire de la personne que tu aimes"
+    },
+    {
+      "id": "ms-006",
+      "texte": "Tu préfères commettre un acte horrible dont tout le monde t'accuse ou regarder un innocent être condamné à mort à ta place ?",
+      "choixA": "commettre un acte horrible dont tout le monde t'accuse",
+      "choixB": "regarder un innocent être condamné à mort à ta place"
+    },
+    {
+      "id": "ms-007",
+      "texte": "Tu préfères perdre ton meilleur ami pour toujours ou que ton meilleur ami devienne ton pire ennemi public ?",
+      "choixA": "perdre ton meilleur ami pour toujours",
+      "choixB": "que ton meilleur ami devienne ton pire ennemi public"
+    },
+    {
+      "id": "ms-008",
+      "texte": "Tu préfères vivre 90 ans sans jamais connaître l'amour ou vivre 30 ans puis mourir dans une agonie atroce ?",
+      "choixA": "vivre 90 ans sans jamais connaître l'amour",
+      "choixB": "vivre 30 ans puis mourir dans une agonie atroce"
+    },
+    {
+      "id": "ms-009",
+      "texte": "Tu préfères sauver 100 parfaits inconnus d'un crash ou sauver ton animal de compagnie adoré ?",
+      "choixA": "sauver 100 parfaits inconnus d'un crash",
+      "choixB": "sauver ton animal de compagnie adoré"
+    },
+    {
+      "id": "ms-010",
+      "texte": "Tu préfères savoir que ton partenaire te trompe depuis 5 ans ou découvrir que tes parents se détestent en secret depuis toujours ?",
+      "choixA": "savoir que ton partenaire te trompe depuis 5 ans",
+      "choixB": "découvrir que tes parents se détestent en secret depuis toujours"
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import type { Categorie } from "@/types/questions";
-import { questionsData } from "@/data/questions";
+import { donneesCategorie } from "@/data/questions";
 import { couleurs } from "@/theme/theme";
 import { useProgressionPalier } from "@/hooks/useProgressionPalier";
 import { SelecteurPalier } from "@/components/SelecteurPalier";
@@ -17,13 +17,13 @@ export default function EcranTuPreferes() {
   const { palierActuel, tour, mode, tourSuivant, choisirPalierManuel, passerEnAuto, vientDeChangerDePalier } =
     useProgressionPalier();
 
-  const banque = questionsData.tuPreferes[cat][palierActuel];
+  const banque = donneesCategorie(cat).tuPreferes[palierActuel];
   const [dilemme, setDilemme] = useState(() => piocher(banque));
   const [choix, setChoix] = useState<"A" | "B" | null>(null);
 
   const nouvelleCarte = useCallback(() => {
     setChoix(null);
-    setDilemme(piocher(questionsData.tuPreferes[cat][palierActuel]));
+    setDilemme(piocher(donneesCategorie(cat).tuPreferes[palierActuel]));
   }, [cat, palierActuel]);
 
   const suivant = () => {

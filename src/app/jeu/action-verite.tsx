@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import type { Categorie, DefiActionVerite } from "@/types/questions";
-import { questionsData } from "@/data/questions";
+import { donneesCategorie } from "@/data/questions";
 import { couleurs } from "@/theme/theme";
 import { useProgressionPalier } from "@/hooks/useProgressionPalier";
 import { SelecteurPalier } from "@/components/SelecteurPalier";
@@ -17,7 +17,7 @@ export default function EcranActionVerite() {
   const { palierActuel, tour, mode, tourSuivant, choisirPalierManuel, passerEnAuto, vientDeChangerDePalier } =
     useProgressionPalier();
 
-  const cellule = questionsData.actionOuVerite[cat][palierActuel];
+  const cellule = donneesCategorie(cat).actionOuVerite[palierActuel];
   const [defi, setDefi] = useState<DefiActionVerite | null>(null);
   const [typeChoisi, setTypeChoisi] = useState<"action" | "verite" | null>(null);
 
