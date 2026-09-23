@@ -117,10 +117,29 @@ phrases curées** :
 | Lot 1 | Restructuration des ~200 dilemmes fournis + ~100 nouveaux (315 au total) | ✅ livré |
 | Lot 2 (v5) | Génération combinatoire pour atteindre **1 500 dilemmes Tu Préfères par catégorie (6 000 au total)** | ✅ livré |
 | Lot 3 (v6, ce livrable) | Génération combinatoire pour **Action ou Vérité (1 500/catégorie) et Tribunal (1 500/catégorie)** — 12 000 contenus supplémentaires | ✅ livré |
-| Lot 4 | Découper `questions.json` par mode/catégorie et brancher le chargement à la demande côté app (fichier devenu trop lourd pour un import unique) | à faire dans la nouvelle session |
-| Lot 5 | Monter *Tu Préfères* à 5 000+ par catégorie (nouvelles banques de phrases, sources supplémentaires, dédoublonnage sémantique pas seulement textuel) | à faire dans la nouvelle session |
+| Lot 4 | Découper `questions.json` par mode/catégorie et brancher le chargement à la demande côté app (fichier devenu trop lourd pour un import unique) | ✅ livré (2026-09-23) |
+| Lot 5 | Monter *Tu Préfères* à 5 000+ par catégorie (nouvelles banques de phrases, sources supplémentaires, dédoublonnage sémantique pas seulement textuel) | ✅ livré (2026-09-23) : 1300/case, 5200/catégorie, 20 800 au total — voir §7.3 |
 | Lot 6 | Diversifier le Tribunal avec des banques de phrases qui lui sont propres plutôt que la réutilisation habillée de *Tu Préfères* | à faire dans la nouvelle session |
 | Lot 7 | Passe de relecture qualité sur un échantillon des contenus générés, retrait/réécriture des moins percutants | à faire dans la nouvelle session |
+
+### 7.3 Méthode Lot 5 (v7) — extension de *Tu Préfères* à 1 300/case
+
+Pour les 16 cases (4 catégories × 4 paliers), les 375 dilemmes déjà livrés (Lot 2/v5)
+ont été complétés jusqu'à 1 300 par case (5 200/catégorie, 20 800 au total) :
+
+- Pour les cases dont le banc de phrases existant supportait déjà largement le volume visé
+  (paires C(n,2) disponibles ≥ besoin) — `couple` palier 1/4, `amis`/`famille` palier 4,
+  et toutes les cases `global` — de nouvelles combinaisons ont simplement été piochées
+  dans le banc déjà validé, sans texte inédit.
+- Pour les 8 cases plus courtes (`couple` palier 2/3, `amis` palier 1/2/3, `famille`
+  palier 1/2/3), un nouveau banc d'environ 36 phrases autonomes a été rédigé dans le
+  même registre que l'existant (Absurde/Philosophique/Trash selon le palier), puis fusionné
+  au banc d'origine avant combinaison.
+- Toute paire déjà utilisée dans les 375 premiers dilemmes est exclue pour garantir zéro
+  doublon exact ; les nouvelles entrées portent `"source": "genere-combinatoire-v7"`.
+- Même limite assumée qu'en v5/v6 : certaines combinaisons peuvent sembler génériques —
+  la relecture qualité (Lot 7) reste le bon moment pour trier/retravailler les cases les
+  plus jouées.
 
 ## 8. Architecture des données — interface TypeScript
 

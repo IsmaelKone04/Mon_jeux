@@ -54,6 +54,10 @@ docs/
 
 Voir `docs/cahier_des_charges.md` pour le détail du modèle de données, la
 méthode de génération du contenu (banques de phrases combinatoires,
-`source: "genere-combinatoire-v5/v6"`) et la feuille de route (découpage du
-fichier `questions.json` par mode/catégorie, montée à 5000+ questions/tuPreferes,
-banques dédiées pour le Tribunal, revue qualité éditoriale).
+`source: "genere-combinatoire-v5/v6/v7"`) et la feuille de route restante
+(banques dédiées pour le Tribunal, revue qualité éditoriale).
+
+Contenu actuel : *Tu Préfères* à 1 300 dilemmes par case (5 200/catégorie,
+20 800 au total), *Tribunal* et *Action ou Vérité* à 1 500/catégorie chacun,
+données découpées par catégorie sous `src/data/categories/` et chargées à la
+demande (voir `src/data/questions.ts`).
