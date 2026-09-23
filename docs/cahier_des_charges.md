@@ -120,7 +120,7 @@ phrases curées** :
 | Lot 4 | Découper `questions.json` par mode/catégorie et brancher le chargement à la demande côté app (fichier devenu trop lourd pour un import unique) | ✅ livré (2026-09-23) |
 | Lot 5 | Monter *Tu Préfères* à 5 000+ par catégorie (nouvelles banques de phrases, sources supplémentaires, dédoublonnage sémantique pas seulement textuel) | ✅ livré (2026-09-23) : 1300/case, 5200/catégorie, 20 800 au total — voir §7.3 |
 | Lot 6 | Diversifier le Tribunal avec des banques de phrases qui lui sont propres plutôt que la réutilisation habillée de *Tu Préfères* | ✅ livré (2026-09-23) — voir §7.4 |
-| Lot 7 | Passe de relecture qualité sur un échantillon des contenus générés, retrait/réécriture des moins percutants | à faire dans la nouvelle session |
+| Lot 7 | Passe de relecture qualité sur un échantillon des contenus générés, retrait/réécriture des moins percutants | ✅ livré (2026-09-23) — voir §7.5 |
 
 ### 7.3 Méthode Lot 5 (v7) — extension de *Tu Préfères* à 1 300/case
 
@@ -163,6 +163,33 @@ Pour les 16 cases (4 catégories × 4 paliers), les 375 dilemmes Tribunal exista
   fichiers, zéro `id`/`texte` dupliqué sur les 6 000 entrées Tribunal.
 - Même limite assumée qu'aux lots précédents : la relecture qualité (Lot 7) reste le bon
   moment pour retravailler les cases les plus jouées.
+
+### 7.5 Méthode Lot 7 — relecture qualité sur échantillon
+
+Relecture par échantillonnage aléatoire (plusieurs dizaines d'entrées par case, sur
+*Tu Préfères*, *Tribunal* et *Action ou Vérité*, toutes catégories/paliers), complétée par
+une détection automatisée des deux défauts structurels les plus fréquents plutôt qu'une
+relecture ligne à ligne des ~27 000 entrées générées (non réaliste en une session) :
+
+- **Choix imbriqués cassés** : 41 phrases du pool *Tu Préfères*/*Tribunal* commençaient par
+  « choisir entre X et Y » — déjà un dilemme complet à elles seules. Injectées dans le
+  gabarit « Tu préfères {A} ou {B} ? », elles produisaient un choix à trois branches
+  grammaticalement cassé (ex. *"tu préfères choisir entre X et Y ou Z ?"*). Repérées par
+  script sur les 26 800 entrées *Tu Préfères* + *Tribunal* (1 666 entrées touchées, 6,2 %),
+  les 41 phrases sources ont été réécrites en formulation à issue unique, même thème/
+  intensité, puis répercutées partout où elles apparaissaient (aucune perte de contenu,
+  aucun doublon introduit — vérifié par script).
+- **Combinaisons illisibles (trop longues)** : dans `global`/palier2, 19 combinaisons
+  assemblaient deux phrases de pouvoir très élaborées (>130 caractères chacune, avec
+  contrepartie détaillée entre parenthèses), produisant des textes de 350 à 420 caractères
+  — pas lisible d'un coup d'œil en soirée. Ces 19 entrées ont été ré-appariées (interdiction
+  d'associer deux phrases longues entre elles, sans jamais en supprimer) ; longueur de texte
+  maximale résiduelle ramenée à 339 caractères, sur une entrée *Tribunal* dont la longueur
+  inclut l'habillage narratif attendu du mode.
+- **Limite assumée** : cette passe cible les deux défauts systémiques les plus visibles sur
+  l'échantillon plutôt qu'une réécriture éditoriale exhaustive ; une relecture plus fine
+  (ton, punch, répétitions de structure entre cases voisines) reste possible au fil de
+  l'usage réel du jeu.
 
 ## 8. Architecture des données — interface TypeScript
 
