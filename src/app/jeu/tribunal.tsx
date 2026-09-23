@@ -1,19 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
-import type { Categorie } from "@/types/questions";
-import { donneesCategorie } from "@/data/questions";
+import type { Categorie, PalierKey } from "@/types/questions";
+import type { Reglages } from "@/types/reglages";
+import { donneesCategorie, mortSubite } from "@/data/questions";
 import { couleurs } from "@/theme/theme";
 import { useProgressionPalier } from "@/hooks/useProgressionPalier";
+import { useDemarragePartie, piocherSansRepetition } from "@/hooks/useHistoriqueSoiree";
 import { SelecteurPalier } from "@/components/SelecteurPalier";
-
-const DUREE_PLAIDOIRIE = 30;
-
-function piocher<T>(liste: T[]): T | null {
-  if (liste.length === 0) return null;
-  return liste[Math.floor(Math.random() * liste.length)];
-}
+import { jouerAlerteTimer } from "@/lib/sons";
 
 function melanger<T>(liste: T[]): T[] {
   const copie = [...liste];
@@ -38,15 +34,50 @@ function distribuerRoles(joueurs: string[]): Roles {
 
 export default function EcranTribunal() {
   const { cat, joueurs: joueursJson } = useLocalSearchParams<{ cat: Categorie; joueurs: string }>();
+  const { pret, reglages, palierInitial, memoriserPalier } = useDemarragePartie(cat);
+
+  if (!pret) return <View style={styles.conteneur} />;
+
+  return (
+    <PartieTribunal
+      cat={cat}
+      joueursJson={joueursJson}
+      reglages={reglages}
+      palierInitial={palierInitial}
+      memoriserPalier={memoriserPalier}
+    />
+  );
+}
+
+function PartieTribunal({
+  cat,
+  joueursJson,
+  reglages,
+  palierInitial,
+  memoriserPalier,
+}: {
+  cat: Categorie;
+  joueursJson: string;
+  reglages: Reglages;
+  palierInitial?: PalierKey;
+  memoriserPalier: (p: PalierKey) => void;
+}) {
   const joueurs = useMemo<string[]>(() => JSON.parse(joueursJson ?? "[]"), [joueursJson]);
+  const dureePlaidoirie = reglages.dureePlaidoirie;
 
   const { palierActuel, tour, mode, tourSuivant, choisirPalierManuel, passerEnAuto, vientDeChangerDePalier } =
-    useProgressionPalier();
+    useProgressionPalier(reglages.toursParPalier, palierInitial);
+
+  useEffect(() => memoriserPalier(palierActuel), [palierActuel, memoriserPalier]);
 
   const [roles, setRoles] = useState<Roles>(() => distribuerRoles(joueurs));
-  const [dilemme, setDilemme] = useState(() => piocher(donneesCategorie(cat).tribunal[palierActuel]));
+  const [enMortSubite, setEnMortSubite] = useState(false);
+  const [dilemme, setDilemme] = useState(() =>
+    piocherSansRepetition(cat, palierActuel, "tribunal", donneesCategorie(cat).tribunal[palierActuel]),
+  );
   const [avocatActif, setAvocatActif] = useState<"A" | "B" | null>(null);
-  const [tempsRestant, setTempsRestant] = useState(DUREE_PLAIDOIRIE);
+  const [tempsRestant, setTempsRestant] = useState(dureePlaidoirie);
+  const [score, setScore] = useState<Record<string, number>>({});
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -63,12 +94,17 @@ export default function EcranTribunal() {
   const demarrerTimer = (avocat: "A" | "B") => {
     arreterTimer();
     setAvocatActif(avocat);
-    setTempsRestant(DUREE_PLAIDOIRIE);
+    setTempsRestant(dureePlaidoirie);
     intervalRef.current = setInterval(() => {
       setTempsRestant((t) => {
+        if (t === 11) {
+          jouerAlerteTimer(reglages.sonActif, "attention");
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        }
         if (t <= 1) {
           arreterTimer();
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+          jouerAlerteTimer(reglages.sonActif, "fin");
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           if (avocat === "A") {
             setTimeout(() => demarrerTimer("B"), 600);
           } else {
@@ -81,14 +117,46 @@ export default function EcranTribunal() {
     }, 1000);
   };
 
+  const piocherDilemme = useCallback(
+    (p: PalierKey, mortSubiteActive = enMortSubite) => {
+      if (mortSubiteActive) {
+        setDilemme(mortSubite[Math.floor(Math.random() * mortSubite.length)] ?? null);
+      } else {
+        setDilemme(piocherSansRepetition(cat, p, "tribunal", donneesCategorie(cat).tribunal[p]));
+      }
+    },
+    [cat, enMortSubite],
+  );
+
   const nouveauTour = () => {
     arreterTimer();
     tourSuivant();
     setRoles(distribuerRoles(joueurs));
-    setDilemme(piocher(donneesCategorie(cat).tribunal[palierActuel]));
+    piocherDilemme(palierActuel);
     setAvocatActif(null);
-    setTempsRestant(DUREE_PLAIDOIRIE);
+    setTempsRestant(dureePlaidoirie);
   };
+
+  const lancerMortSubite = () => {
+    setEnMortSubite(true);
+    piocherDilemme(palierActuel, true);
+  };
+
+  const voterAvocat = (avocat: "A" | "B") => {
+    const gagnant = avocat === "A" ? roles.avocatA : roles.avocatB;
+    setScore((prev) => ({ ...prev, [gagnant]: (prev[gagnant] ?? 0) + 1 }));
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  };
+
+  const terminerSoiree = () => {
+    arreterTimer();
+    router.replace({
+      pathname: "/fin-de-soiree",
+      params: { tours: String(tour), palier: palierActuel, score: JSON.stringify(score) },
+    });
+  };
+
+  const classement = Object.entries(score).sort((a, b) => b[1] - a[1]);
 
   return (
     <View style={styles.conteneur}>
@@ -96,12 +164,14 @@ export default function EcranTribunal() {
         palierActuel={palierActuel}
         mode={mode}
         onChoisir={(p) => {
+          setEnMortSubite(false);
           choisirPalierManuel(p);
-          setDilemme(piocher(donneesCategorie(cat).tribunal[p]));
+          piocherDilemme(p, false);
         }}
         onRepasserAuto={passerEnAuto}
       />
       {vientDeChangerDePalier && <Text style={styles.alerte}>⬆ Changement de palier !</Text>}
+      {enMortSubite && <Text style={styles.alerteMortSubite}>⚡ MORT SUBITE — 3 secondes, aucune justification</Text>}
 
       <View style={styles.roles}>
         <Text style={styles.role}>⚖️ Accusé : {roles.accuse}</Text>
@@ -123,29 +193,70 @@ export default function EcranTribunal() {
           </Text>
         ) : (
           <Pressable style={styles.boutonDemarrer} onPress={() => demarrerTimer("A")}>
-            <Text style={styles.texteBouton}>Lancer les plaidoiries (30s + 30s)</Text>
+            <Text style={styles.texteBouton}>
+              Lancer les plaidoiries ({dureePlaidoirie}s + {dureePlaidoirie}s)
+            </Text>
           </Pressable>
         )}
       </View>
 
-      <Pressable style={styles.bouton} onPress={nouveauTour}>
-        <Text style={styles.texteBouton}>Tour suivant ({tour + 1})</Text>
-      </Pressable>
+      <View style={styles.vote}>
+        <Pressable style={[styles.boutonVote, styles.voteA]} onPress={() => voterAvocat("A")}>
+          <Text style={styles.texteVote}>🏆 Avocat A convainc</Text>
+        </Pressable>
+        <Pressable style={[styles.boutonVote, styles.voteB]} onPress={() => voterAvocat("B")}>
+          <Text style={styles.texteVote}>🏆 Avocat B convainc</Text>
+        </Pressable>
+      </View>
+
+      {classement.length > 0 && (
+        <Text style={styles.scoreTexte}>
+          {classement.map(([nom, v]) => `${nom} (${v})`).join(" · ")}
+        </Text>
+      )}
+
+      {reglages.mortSubiteActive && palierActuel === "palier4" && !enMortSubite && (
+        <Pressable style={styles.boutonMortSubite} onPress={lancerMortSubite}>
+          <Text style={styles.texteMortSubite}>⚡ Manche Mort Subite</Text>
+        </Pressable>
+      )}
+
+      <View style={styles.ligneBoutons}>
+        <Pressable style={styles.boutonSecondaire} onPress={terminerSoiree}>
+          <Text style={styles.texteSecondaire}>Terminer la soirée</Text>
+        </Pressable>
+        <Pressable style={[styles.bouton, styles.boutonFlex]} onPress={nouveauTour}>
+          <Text style={styles.texteBouton}>Tour suivant ({tour + 1})</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  conteneur: { flex: 1, backgroundColor: couleurs.fond, padding: 20, gap: 14 },
+  conteneur: { flex: 1, backgroundColor: couleurs.fond, padding: 20, gap: 12 },
   alerte: { color: couleurs.accent, textAlign: "center", fontWeight: "700" },
+  alerteMortSubite: { color: couleurs.danger, textAlign: "center", fontWeight: "800" },
   roles: { backgroundColor: couleurs.fondCarte, borderRadius: 14, padding: 14, gap: 4 },
   role: { color: couleurs.texte, fontSize: 13 },
   carte: { backgroundColor: couleurs.fondCarte, borderRadius: 18, padding: 20, minHeight: 100, justifyContent: "center" },
   question: { color: couleurs.texte, fontSize: 16, textAlign: "center", lineHeight: 22 },
-  timerZone: { alignItems: "center", justifyContent: "center", minHeight: 60 },
+  timerZone: { alignItems: "center", justifyContent: "center", minHeight: 50 },
   timer: { color: couleurs.accent, fontSize: 26, fontWeight: "800" },
   timerUrgent: { color: couleurs.danger },
   boutonDemarrer: { backgroundColor: couleurs.fondCarte, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 20 },
-  bouton: { backgroundColor: couleurs.accent, borderRadius: 14, paddingVertical: 14, alignItems: "center", marginTop: "auto" },
+  vote: { flexDirection: "row", gap: 10 },
+  boutonVote: { flex: 1, borderRadius: 12, paddingVertical: 10, alignItems: "center" },
+  voteA: { backgroundColor: "#FF5F6D" },
+  voteB: { backgroundColor: "#4A90E2" },
+  texteVote: { color: "#fff", fontWeight: "700", fontSize: 12 },
+  scoreTexte: { color: couleurs.texteAttenue, fontSize: 12, textAlign: "center" },
+  boutonMortSubite: { borderWidth: 1, borderColor: couleurs.danger, borderRadius: 12, paddingVertical: 10, alignItems: "center" },
+  texteMortSubite: { color: couleurs.danger, fontWeight: "700", fontSize: 13 },
+  ligneBoutons: { flexDirection: "row", gap: 10, marginTop: "auto" },
+  boutonFlex: { flex: 1, marginTop: 0 },
+  boutonSecondaire: { borderWidth: 1, borderColor: couleurs.texteAttenue, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 14, justifyContent: "center" },
+  texteSecondaire: { color: couleurs.texteAttenue, fontSize: 12, fontWeight: "700" },
+  bouton: { backgroundColor: couleurs.accent, borderRadius: 14, paddingVertical: 14, alignItems: "center" },
   texteBouton: { color: "#0E0E14", fontWeight: "800", fontSize: 14, textAlign: "center" },
 });

@@ -25,6 +25,9 @@ export default function Accueil() {
         )}
       />
       <BoutonProposerQuestion />
+      <Pressable style={styles.boutonReglages} onPress={() => router.push("/parametres")}>
+        <Text style={styles.texteReglages}>⚙️ Paramètres</Text>
+      </Pressable>
     </View>
   );
 }
@@ -33,6 +36,8 @@ const styles = StyleSheet.create({
   conteneur: { flex: 1, backgroundColor: couleurs.fond, padding: 20, gap: 16 },
   titre: { color: couleurs.texte, fontSize: 32, fontWeight: "800", marginTop: 12 },
   sousTitre: { color: couleurs.texteAttenue, fontSize: 15, marginBottom: 8 },
+  boutonReglages: { alignItems: "center", paddingVertical: 6 },
+  texteReglages: { color: couleurs.texteAttenue, fontSize: 13 },
   liste: { gap: 14 },
   rangee: { gap: 14 },
   carte: {

@@ -1,21 +1,45 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
-import type { Categorie, DefiActionVerite } from "@/types/questions";
+import { router, useLocalSearchParams } from "expo-router";
+import type { Categorie, DefiActionVerite, PalierKey } from "@/types/questions";
+import type { Reglages } from "@/types/reglages";
 import { donneesCategorie } from "@/data/questions";
 import { couleurs } from "@/theme/theme";
 import { useProgressionPalier } from "@/hooks/useProgressionPalier";
+import { useDemarragePartie, piocherSansRepetition } from "@/hooks/useHistoriqueSoiree";
 import { SelecteurPalier } from "@/components/SelecteurPalier";
-
-function piocher<T>(liste: T[]): T | null {
-  if (liste.length === 0) return null;
-  return liste[Math.floor(Math.random() * liste.length)];
-}
 
 export default function EcranActionVerite() {
   const { cat } = useLocalSearchParams<{ cat: Categorie }>();
+  const { pret, reglages, palierInitial, memoriserPalier } = useDemarragePartie(cat);
+
+  if (!pret) return <View style={styles.conteneur} />;
+
+  return (
+    <PartieActionVerite
+      cat={cat}
+      reglages={reglages}
+      palierInitial={palierInitial}
+      memoriserPalier={memoriserPalier}
+    />
+  );
+}
+
+function PartieActionVerite({
+  cat,
+  reglages,
+  palierInitial,
+  memoriserPalier,
+}: {
+  cat: Categorie;
+  reglages: Reglages;
+  palierInitial?: PalierKey;
+  memoriserPalier: (p: PalierKey) => void;
+}) {
   const { palierActuel, tour, mode, tourSuivant, choisirPalierManuel, passerEnAuto, vientDeChangerDePalier } =
-    useProgressionPalier();
+    useProgressionPalier(reglages.toursParPalier, palierInitial);
+
+  useEffect(() => memoriserPalier(palierActuel), [palierActuel, memoriserPalier]);
 
   const cellule = donneesCategorie(cat).actionOuVerite[palierActuel];
   const [defi, setDefi] = useState<DefiActionVerite | null>(null);
@@ -24,15 +48,19 @@ export default function EcranActionVerite() {
   const choisirType = useCallback(
     (type: "action" | "verite") => {
       setTypeChoisi(type);
-      setDefi(piocher(type === "action" ? cellule.actions : cellule.verites));
+      setDefi(piocherSansRepetition(cat, palierActuel, type, type === "action" ? cellule.actions : cellule.verites));
     },
-    [cellule],
+    [cat, palierActuel, cellule],
   );
 
   const suivant = () => {
     tourSuivant();
     setTypeChoisi(null);
     setDefi(null);
+  };
+
+  const terminerSoiree = () => {
+    router.replace({ pathname: "/fin-de-soiree", params: { tours: String(tour), palier: palierActuel } });
   };
 
   return (
@@ -67,9 +95,14 @@ export default function EcranActionVerite() {
         </View>
       )}
 
-      <Pressable style={styles.bouton} onPress={suivant}>
-        <Text style={styles.texteBouton}>Tour suivant ({tour + 1})</Text>
-      </Pressable>
+      <View style={styles.ligneBoutons}>
+        <Pressable style={styles.boutonSecondaire} onPress={terminerSoiree}>
+          <Text style={styles.texteSecondaire}>Terminer la soirée</Text>
+        </Pressable>
+        <Pressable style={[styles.bouton, styles.boutonFlex]} onPress={suivant}>
+          <Text style={styles.texteBouton}>Tour suivant ({tour + 1})</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -85,6 +118,10 @@ const styles = StyleSheet.create({
   carte: { backgroundColor: couleurs.fondCarte, borderRadius: 18, padding: 22, minHeight: 140, justifyContent: "center", gap: 10 },
   etiquette: { color: couleurs.accent, fontWeight: "800", textAlign: "center", letterSpacing: 1 },
   texteDefi: { color: couleurs.texte, fontSize: 17, textAlign: "center", lineHeight: 24 },
-  bouton: { backgroundColor: couleurs.accent, borderRadius: 14, paddingVertical: 14, alignItems: "center", marginTop: "auto" },
+  ligneBoutons: { flexDirection: "row", gap: 10, marginTop: "auto" },
+  boutonFlex: { flex: 1, marginTop: 0 },
+  boutonSecondaire: { borderWidth: 1, borderColor: couleurs.texteAttenue, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 14, justifyContent: "center" },
+  texteSecondaire: { color: couleurs.texteAttenue, fontSize: 12, fontWeight: "700" },
+  bouton: { backgroundColor: couleurs.accent, borderRadius: 14, paddingVertical: 14, alignItems: "center" },
   texteBouton: { color: "#0E0E14", fontWeight: "800", fontSize: 15 },
 });

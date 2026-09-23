@@ -70,7 +70,11 @@ Couple / Amis / Famille / Global (pioche aléatoire dans les 3 autres).
 ## 6. Ce qui n'a pas été inventé (à valider par le porteur du projet)
 
 - Le **pourcentage de vote communautaire** visible sur les captures suppose un backend de comptage (API + base de données) qui n'existe pas encore : tant qu'il n'est pas branché, ne jamais afficher un chiffre comme s'il provenait d'utilisateurs réels.
-- L'offre **"Premium / Tout débloquer"** visible sur les captures (paywall, cartes thématiques Nourriture/Argent/Survie/École/Célébrités/Dégoutant, etc.) n'est pas spécifiée dans le brief d'origine : à confirmer si elle fait partie du périmètre v1 ou d'une itération ultérieure (monétisation).
+- **Décision du porteur de projet (2026-09-23) : aucun mode payant, jamais.** L'offre
+  "Premium / Tout débloquer" visible sur les captures (paywall) ne sera pas implémentée.
+  Si des cartes thématiques supplémentaires (Nourriture/Argent/Survie/École/Célébrités/
+  Dégoutant, etc.) sont un jour ajoutées, elles seront gratuites et débloquées pour tous
+  — aucune logique de paywall/achat ne doit être introduite dans l'app.
 - Les icônes/thèmes de catégories visibles sur les captures (Nourriture, Argent, Célébrités, Dégoutant, Survie, École, etc.) semblent être un système de sous-thèmes plus fin que les 4 catégories Couple/Amis/Famille/Global du brief — à clarifier avant de les intégrer au modèle de données.
 
 ## 7. Roadmap contenu (vers l'objectif 5 000+ par catégorie)
@@ -239,3 +243,39 @@ interface QuestionsData {
 - **Aucune donnée inventée** présentée comme réelle (statistiques de vote, contenu utilisateur) — tout contenu de jeu ajouté (questions, textes) est assumé comme création éditoriale, pas une donnée factuelle.
 - Compte GitHub : **IsmaelKone04**. Dépôt : **Mon_jeux**. Jamais de mention de Claude/IA dans les auteurs de commit.
 - Environnement de dev : devcontainer Docker (Node/Expo), rebuild à chaque changement de dépendances.
+
+## 10. Fonctionnalités applicatives ajoutées (2026-09-23, au-delà du contenu)
+
+Après la livraison complète du contenu (§7), la session a enchaîné sur les
+fonctionnalités du §2/§5 qui n'étaient pas encore implémentées côté app :
+
+- **Réglages persistés** (`src/hooks/useReglages.ts`, AsyncStorage) : tours avant
+  changement de palier (5 à 20, 10 par défaut), durée de plaidoirie Tribunal (10 à 60 s,
+  30 s par défaut, **réglable par le joueur** sur demande explicite du porteur de projet),
+  activer/désactiver la manche Mort Subite, activer/désactiver le son. Écran dédié
+  `src/app/parametres.tsx`, accessible depuis l'accueil.
+- **Historique local anti-répétition** (`src/hooks/useHistoriqueSoiree.ts`) : file
+  tournante en mémoire par case (catégorie × palier × mode) qui évite de retirer un
+  dilemme déjà vu dans la même soirée tant que le pool de la case n'est pas épuisé (puis
+  se réinitialise). Le dernier palier atteint par catégorie est persisté en AsyncStorage
+  et proposé comme point de reprise au lancement suivant d'un mode sur cette catégorie.
+- **Manche Mort Subite jouable** : bouton dédié disponible au palier 4 (Tu Préfères et
+  Tribunal) quand le réglage est actif, pioche dans le pool `mortSubite` existant.
+- **Score de manche Tribunal** : boutons "Avocat A / B convainc" pour saisir le vote des
+  juges (fait dans la vraie vie, comme prévu par le §2), cumul par joueur affiché en jeu
+  et repris sur l'écran de fin de soirée.
+- **Écran de fin de soirée** (`src/app/fin-de-soiree.tsx`) : récapitule le nombre de tours
+  joués, le palier atteint et, pour le Tribunal, le classement des avocats. Accessible via
+  un bouton "Terminer la soirée" sur les 3 modes de jeu.
+- **Timer Tribunal enrichi** : durée configurable (au lieu de 30 s fixes), alerte sonore
+  réelle en plus de la vibration déjà présente (`expo-audio`, deux bips courts générés en
+  WAV — `assets/sons/bip-attention.wav` à 10 s restantes, `assets/sons/bip-fin.wav` à la
+  fin — respecte le réglage son on/off).
+- **Bouton partage** (Tu Préfères) : capture la carte du dilemme (`react-native-view-shot`)
+  et ouvre le partage natif (`expo-sharing`) pour publier en story.
+- **Accessibilité minimale** : vérifiée plutôt que codée — aucun `allowFontScaling={false}`
+  ni plafond de `maxFontSizeMultiplier` dans l'app, donc la taille de texte suit déjà les
+  réglages système du téléphone ; contrastes texte/fond déjà conformes (texte clair sur
+  fond sombre, texte sombre sur boutons accent clairs).
+- **Aucun mode payant** : décision explicite du porteur de projet (voir §6), aucune
+  logique de paywall n'a été ajoutée.

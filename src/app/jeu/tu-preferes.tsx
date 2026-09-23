@@ -1,34 +1,92 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
-import type { Categorie } from "@/types/questions";
-import { donneesCategorie } from "@/data/questions";
+import { router, useLocalSearchParams } from "expo-router";
+import { captureRef } from "react-native-view-shot";
+import * as Sharing from "expo-sharing";
+import type { Categorie, PalierKey } from "@/types/questions";
+import type { Reglages } from "@/types/reglages";
+import { donneesCategorie, mortSubite } from "@/data/questions";
 import { couleurs } from "@/theme/theme";
 import { useProgressionPalier } from "@/hooks/useProgressionPalier";
+import { useDemarragePartie, piocherSansRepetition } from "@/hooks/useHistoriqueSoiree";
 import { SelecteurPalier } from "@/components/SelecteurPalier";
-
-function piocher<T>(liste: T[]): T | null {
-  if (liste.length === 0) return null;
-  return liste[Math.floor(Math.random() * liste.length)];
-}
 
 export default function EcranTuPreferes() {
   const { cat } = useLocalSearchParams<{ cat: Categorie }>();
+  const { pret, reglages, palierInitial, memoriserPalier } = useDemarragePartie(cat);
+
+  if (!pret) return <View style={styles.conteneur} />;
+
+  return (
+    <PartieTuPreferes
+      cat={cat}
+      reglages={reglages}
+      palierInitial={palierInitial}
+      memoriserPalier={memoriserPalier}
+    />
+  );
+}
+
+function PartieTuPreferes({
+  cat,
+  reglages,
+  palierInitial,
+  memoriserPalier,
+}: {
+  cat: Categorie;
+  reglages: Reglages;
+  palierInitial?: PalierKey;
+  memoriserPalier: (p: PalierKey) => void;
+}) {
   const { palierActuel, tour, mode, tourSuivant, choisirPalierManuel, passerEnAuto, vientDeChangerDePalier } =
-    useProgressionPalier();
+    useProgressionPalier(reglages.toursParPalier, palierInitial);
 
-  const banque = donneesCategorie(cat).tuPreferes[palierActuel];
-  const [dilemme, setDilemme] = useState(() => piocher(banque));
+  useEffect(() => memoriserPalier(palierActuel), [palierActuel, memoriserPalier]);
+
+  const [enMortSubite, setEnMortSubite] = useState(false);
+  const [dilemme, setDilemme] = useState(() =>
+    piocherSansRepetition(cat, palierActuel, "tuPreferes", donneesCategorie(cat).tuPreferes[palierActuel]),
+  );
   const [choix, setChoix] = useState<"A" | "B" | null>(null);
+  const carteRef = useRef<View>(null);
 
-  const nouvelleCarte = useCallback(() => {
-    setChoix(null);
-    setDilemme(piocher(donneesCategorie(cat).tuPreferes[palierActuel]));
-  }, [cat, palierActuel]);
+  const partagerCarte = useCallback(async () => {
+    try {
+      const uri = await captureRef(carteRef, { format: "png", quality: 1 });
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(uri, { mimeType: "image/png" });
+      }
+    } catch {
+      // partage indisponible sur cette plateforme : on ignore silencieusement
+    }
+  }, []);
+
+  const nouvelleCarte = useCallback(
+    (mortSubiteActive = enMortSubite) => {
+      setChoix(null);
+      if (mortSubiteActive) {
+        setDilemme(mortSubite[Math.floor(Math.random() * mortSubite.length)] ?? null);
+      } else {
+        setDilemme(
+          piocherSansRepetition(cat, palierActuel, "tuPreferes", donneesCategorie(cat).tuPreferes[palierActuel]),
+        );
+      }
+    },
+    [cat, palierActuel, enMortSubite],
+  );
 
   const suivant = () => {
     tourSuivant();
     nouvelleCarte();
+  };
+
+  const lancerMortSubite = () => {
+    setEnMortSubite(true);
+    nouvelleCarte(true);
+  };
+
+  const terminerSoiree = () => {
+    router.replace({ pathname: "/fin-de-soiree", params: { tours: String(tour), palier: palierActuel } });
   };
 
   const titre = useMemo(() => (dilemme ? dilemme.texte : "Aucune question disponible pour ce palier."), [dilemme]);
@@ -39,38 +97,58 @@ export default function EcranTuPreferes() {
         palierActuel={palierActuel}
         mode={mode}
         onChoisir={(p) => {
+          setEnMortSubite(false);
           choisirPalierManuel(p);
-          nouvelleCarte();
+          nouvelleCarte(false);
         }}
         onRepasserAuto={passerEnAuto}
       />
       {vientDeChangerDePalier && <Text style={styles.alerte}>⬆ Changement de palier !</Text>}
 
-      <View style={styles.carte}>
-        <Text style={styles.question}>{titre}</Text>
+      {enMortSubite && <Text style={styles.alerteMortSubite}>⚡ MORT SUBITE — 3 secondes, aucune justification</Text>}
+
+      <View ref={carteRef} collapsable={false} style={styles.zoneCapturee}>
+        <View style={styles.carte}>
+          <Text style={styles.question}>{titre}</Text>
+        </View>
+
+        {dilemme?.choixA && dilemme?.choixB && (
+          <View style={styles.choixConteneur}>
+            <Pressable
+              style={[styles.choix, styles.choixA, choix === "A" && styles.choixSelectionne]}
+              onPress={() => setChoix("A")}
+            >
+              <Text style={styles.texteChoix}>{dilemme.choixA}</Text>
+            </Pressable>
+            <Text style={styles.ou}>OU</Text>
+            <Pressable
+              style={[styles.choix, styles.choixB, choix === "B" && styles.choixSelectionne]}
+              onPress={() => setChoix("B")}
+            >
+              <Text style={styles.texteChoix}>{dilemme.choixB}</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
 
-      {dilemme?.choixA && dilemme?.choixB && (
-        <View style={styles.choixConteneur}>
-          <Pressable
-            style={[styles.choix, styles.choixA, choix === "A" && styles.choixSelectionne]}
-            onPress={() => setChoix("A")}
-          >
-            <Text style={styles.texteChoix}>{dilemme.choixA}</Text>
-          </Pressable>
-          <Text style={styles.ou}>OU</Text>
-          <Pressable
-            style={[styles.choix, styles.choixB, choix === "B" && styles.choixSelectionne]}
-            onPress={() => setChoix("B")}
-          >
-            <Text style={styles.texteChoix}>{dilemme.choixB}</Text>
-          </Pressable>
-        </View>
+      <Pressable style={styles.boutonPartage} onPress={partagerCarte}>
+        <Text style={styles.textePartage}>📤 Partager cette carte</Text>
+      </Pressable>
+
+      {reglages.mortSubiteActive && palierActuel === "palier4" && !enMortSubite && (
+        <Pressable style={styles.boutonMortSubite} onPress={lancerMortSubite}>
+          <Text style={styles.texteMortSubite}>⚡ Manche Mort Subite</Text>
+        </Pressable>
       )}
 
-      <Pressable style={styles.bouton} onPress={suivant}>
-        <Text style={styles.texteBouton}>Tour suivant ({tour + 1})</Text>
-      </Pressable>
+      <View style={styles.ligneBoutons}>
+        <Pressable style={styles.boutonSecondaire} onPress={terminerSoiree}>
+          <Text style={styles.texteSecondaire}>Terminer la soirée</Text>
+        </Pressable>
+        <Pressable style={[styles.bouton, styles.boutonFlex]} onPress={suivant}>
+          <Text style={styles.texteBouton}>Tour suivant ({tour + 1})</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -78,6 +156,8 @@ export default function EcranTuPreferes() {
 const styles = StyleSheet.create({
   conteneur: { flex: 1, backgroundColor: couleurs.fond, padding: 20, gap: 18 },
   alerte: { color: couleurs.accent, textAlign: "center", fontWeight: "700" },
+  alerteMortSubite: { color: couleurs.danger, textAlign: "center", fontWeight: "800" },
+  zoneCapturee: { backgroundColor: couleurs.fond, gap: 10, padding: 4 },
   carte: { backgroundColor: couleurs.fondCarte, borderRadius: 18, padding: 22, minHeight: 120, justifyContent: "center" },
   question: { color: couleurs.texte, fontSize: 18, textAlign: "center", lineHeight: 26 },
   choixConteneur: { gap: 10 },
@@ -87,6 +167,14 @@ const styles = StyleSheet.create({
   choixSelectionne: { borderWidth: 3, borderColor: couleurs.accent },
   ou: { color: couleurs.texteAttenue, textAlign: "center", fontWeight: "800" },
   texteChoix: { color: "#fff", fontSize: 15, textAlign: "center", fontWeight: "600" },
-  bouton: { backgroundColor: couleurs.accent, borderRadius: 14, paddingVertical: 14, alignItems: "center", marginTop: "auto" },
+  boutonMortSubite: { borderWidth: 1, borderColor: couleurs.danger, borderRadius: 12, paddingVertical: 10, alignItems: "center" },
+  texteMortSubite: { color: couleurs.danger, fontWeight: "700", fontSize: 13 },
+  boutonPartage: { alignItems: "center", paddingVertical: 6 },
+  textePartage: { color: couleurs.texteAttenue, fontSize: 13 },
+  ligneBoutons: { flexDirection: "row", gap: 10, marginTop: "auto" },
+  boutonFlex: { flex: 1, marginTop: 0 },
+  boutonSecondaire: { borderWidth: 1, borderColor: couleurs.texteAttenue, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 14, justifyContent: "center" },
+  texteSecondaire: { color: couleurs.texteAttenue, fontSize: 12, fontWeight: "700" },
+  bouton: { backgroundColor: couleurs.accent, borderRadius: 14, paddingVertical: 14, alignItems: "center" },
   texteBouton: { color: "#0E0E14", fontWeight: "800", fontSize: 15 },
 });

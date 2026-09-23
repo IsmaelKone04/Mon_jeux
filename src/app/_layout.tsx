@@ -15,11 +15,13 @@ export default function RacineLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ title: "Mon Jeu" }} />
+        <Stack.Screen name="parametres" options={{ title: "Paramètres" }} />
         <Stack.Screen name="categorie/[cat]" options={{ title: "Choisir un mode" }} />
         <Stack.Screen name="jeu/tu-preferes" options={{ title: "Tu Préfères" }} />
         <Stack.Screen name="jeu/action-verite" options={{ title: "Action ou Vérité" }} />
         <Stack.Screen name="jeu/tribunal-setup" options={{ title: "Le Tribunal des Dilemmes" }} />
         <Stack.Screen name="jeu/tribunal" options={{ title: "Le Tribunal des Dilemmes", headerBackVisible: false }} />
+        <Stack.Screen name="fin-de-soiree" options={{ title: "Fin de soirée", headerBackVisible: false }} />
       </Stack>
     </>
   );
