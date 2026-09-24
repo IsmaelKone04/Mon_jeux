@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import type { Categorie, PalierKey } from "@/types/questions";
 import type { ModeQuestionPerso } from "@/types/questionsPerso";
 import { LABELS_MODE, LONGUEUR_MAX_CHOIX, LONGUEUR_MAX_TEXTE } from "@/types/questionsPerso";
-import { couleurs, categories, paliers } from "@/theme/theme";
+import { couleurs, categories, paliers, police } from "@/theme/theme";
 import { useQuestionsPersonnelles } from "@/hooks/useQuestionsPersonnelles";
 
 const MODES: ModeQuestionPerso[] = ["tuPreferes", "tribunal", "action", "verite"];
@@ -155,18 +155,19 @@ export default function EcranMesQuestions() {
 const styles = StyleSheet.create({
   conteneur: { flex: 1, backgroundColor: couleurs.fond },
   contenu: { padding: 20, gap: 12, paddingBottom: 40 },
-  explication: { color: couleurs.texteAttenue, fontSize: 13, marginBottom: 4 },
-  label: { color: couleurs.texte, fontWeight: "700", fontSize: 14, marginTop: 8 },
+  explication: { color: couleurs.texteAttenue, fontSize: 13, marginBottom: 4, fontFamily: police.medium },
+  label: { color: couleurs.texte, fontFamily: police.semiBold, fontSize: 14, marginTop: 8 },
   ligneChoix: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   puce: { borderWidth: 1, borderColor: couleurs.texteAttenue, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 12 },
   puceActive: { borderColor: couleurs.accent, backgroundColor: "#2A2A38" },
-  textePuce: { color: couleurs.texte, fontSize: 12 },
+  textePuce: { color: couleurs.texte, fontSize: 12, fontFamily: police.medium },
   champ: {
     backgroundColor: couleurs.fondCarte,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     color: couleurs.texte,
+    fontFamily: police.medium,
   },
   champMultiligne: {
     backgroundColor: couleurs.fondCarte,
@@ -176,18 +177,19 @@ const styles = StyleSheet.create({
     color: couleurs.texte,
     minHeight: 70,
     textAlignVertical: "top",
+    fontFamily: police.medium,
   },
   bouton: { backgroundColor: couleurs.accent, borderRadius: 14, paddingVertical: 14, alignItems: "center", marginTop: 4 },
   boutonDesactive: { opacity: 0.4 },
-  texteBouton: { color: "#0E0E14", fontWeight: "800", fontSize: 15 },
+  texteBouton: { color: "#0E0E14", fontFamily: police.bold, fontSize: 15 },
   liste: { gap: 8 },
-  vide: { color: couleurs.texteAttenue, fontSize: 13, fontStyle: "italic" },
+  vide: { color: couleurs.texteAttenue, fontSize: 13, fontFamily: police.medium, fontStyle: "italic" },
   carteQuestion: { flexDirection: "row", backgroundColor: couleurs.fondCarte, borderRadius: 12, padding: 12, gap: 10, alignItems: "flex-start" },
   carteTexte: { flex: 1, gap: 4 },
-  carteEtiquette: { color: couleurs.accent, fontSize: 11, fontWeight: "700" },
-  carteContenu: { color: couleurs.texte, fontSize: 14 },
-  carteChoix: { color: couleurs.texteAttenue, fontSize: 12 },
+  carteEtiquette: { color: couleurs.accent, fontSize: 11, fontFamily: police.semiBold },
+  carteContenu: { color: couleurs.texte, fontSize: 14, fontFamily: police.medium },
+  carteChoix: { color: couleurs.texteAttenue, fontSize: 12, fontFamily: police.medium },
   supprimer: { color: couleurs.danger, fontSize: 18, paddingHorizontal: 4 },
   boutonSecondaire: { borderWidth: 1, borderColor: couleurs.texteAttenue, borderRadius: 14, paddingVertical: 14, alignItems: "center", marginTop: 16 },
-  texteSecondaire: { color: couleurs.texteAttenue, fontWeight: "700" },
+  texteSecondaire: { color: couleurs.texteAttenue, fontFamily: police.semiBold },
 });

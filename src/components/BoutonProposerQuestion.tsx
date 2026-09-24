@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 import * as MailComposer from "expo-mail-composer";
-import { couleurs } from "@/theme/theme";
+import { couleurs, police } from "@/theme/theme";
 
 const EMAIL_DEVELOPPEUR = "ismaelkone171@gmail.com";
 
@@ -31,5 +31,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     alignItems: "center",
   },
-  texte: { color: couleurs.texteAttenue, fontSize: 13 },
+  texte: { color: couleurs.texteAttenue, fontSize: 13, fontFamily: police.medium },
 });

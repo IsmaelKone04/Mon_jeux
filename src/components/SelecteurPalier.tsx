@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { PalierKey } from "@/types/questions";
-import { couleurs, paliers } from "@/theme/theme";
+import { couleurs, paliers, police } from "@/theme/theme";
 
 const ORDRE_PALIERS: PalierKey[] = ["palier1", "palier2", "palier3", "palier4"];
 
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  texte: { color: couleurs.texteAttenue, fontSize: 12, fontWeight: "600" },
+  texte: { color: couleurs.texteAttenue, fontSize: 12, fontFamily: police.semiBold },
   texteActif: { color: "#0E0E14" },
-  lienAuto: { color: couleurs.texteAttenue, fontSize: 12, textDecorationLine: "underline" },
+  lienAuto: { color: couleurs.texteAttenue, fontSize: 12, fontFamily: police.medium, textDecorationLine: "underline" },
 });

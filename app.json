@@ -11,6 +11,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.ismaelkone04.monjeux",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,7 +27,15 @@
       "expo-router",
       "expo-status-bar",
       "expo-mail-composer",
-      "expo-sharing"
-    ]
+      "expo-sharing",
+      "expo-font"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "78060f3b-6044-4a4e-990b-9c6859586042"
+      }
+    },
+    "owner": "ismaelkone04"
   }
 }

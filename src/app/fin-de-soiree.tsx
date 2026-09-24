@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import type { PalierKey } from "@/types/questions";
-import { couleurs, paliers } from "@/theme/theme";
+import { couleurs, paliers, police } from "@/theme/theme";
 
 export default function EcranFinDeSoiree() {
   const { tours, palier, score: scoreJson } = useLocalSearchParams<{
@@ -53,10 +53,10 @@ export default function EcranFinDeSoiree() {
 
 const styles = StyleSheet.create({
   conteneur: { flex: 1, backgroundColor: couleurs.fond, padding: 20, gap: 16, justifyContent: "center" },
-  titre: { color: couleurs.texte, fontSize: 30, fontWeight: "800", textAlign: "center", marginBottom: 8 },
+  titre: { color: couleurs.texte, fontSize: 30, fontFamily: police.bold, textAlign: "center", marginBottom: 8 },
   carte: { backgroundColor: couleurs.fondCarte, borderRadius: 16, padding: 18, gap: 8 },
-  sousTitre: { color: couleurs.accent, fontWeight: "800", fontSize: 15, marginBottom: 4 },
-  ligne: { color: couleurs.texte, fontSize: 15 },
+  sousTitre: { color: couleurs.accent, fontFamily: police.bold, fontSize: 15, marginBottom: 4 },
+  ligne: { color: couleurs.texte, fontSize: 15, fontFamily: police.medium },
   bouton: { backgroundColor: couleurs.accent, borderRadius: 14, paddingVertical: 16, alignItems: "center", marginTop: 12 },
-  texteBouton: { color: "#0E0E14", fontWeight: "800", fontSize: 15 },
+  texteBouton: { color: "#0E0E14", fontFamily: police.bold, fontSize: 15 },
 });

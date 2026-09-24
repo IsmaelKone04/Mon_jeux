@@ -108,9 +108,15 @@ function PartieActionVerite({
         <Pressable style={styles.boutonSecondaire} onPress={terminerSoiree}>
           <Text style={styles.texteSecondaire}>Terminer la soirée</Text>
         </Pressable>
-        <Pressable style={[styles.bouton, styles.boutonFlex]} onPress={suivant}>
-          <Text style={styles.texteBouton}>Tour suivant ({tour + 1})</Text>
-        </Pressable>
+        {typeChoisi ? (
+          <Pressable style={[styles.bouton, styles.boutonFlex]} onPress={suivant}>
+            <Text style={styles.texteBouton}>Tour suivant ({tour + 1})</Text>
+          </Pressable>
+        ) : (
+          <View style={[styles.boutonFlex, styles.boutonEnAttente]}>
+            <Text style={styles.texteEnAttente}>Choisis Action ou Vérité ⤴</Text>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -133,4 +139,13 @@ const styles = StyleSheet.create({
   texteSecondaire: { color: couleurs.texteAttenue, fontSize: 12, fontWeight: "700" },
   bouton: { backgroundColor: couleurs.accent, borderRadius: 14, paddingVertical: 14, alignItems: "center" },
   texteBouton: { color: "#0E0E14", fontWeight: "800", fontSize: 15 },
+  boutonEnAttente: {
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: couleurs.texteAttenue,
+    borderStyle: "dashed",
+  },
+  texteEnAttente: { color: couleurs.texteAttenue, fontSize: 13, fontWeight: "600" },
 });

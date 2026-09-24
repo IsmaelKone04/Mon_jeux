@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import type { Categorie } from "@/types/questions";
-import { couleurs } from "@/theme/theme";
+import { couleurs, police } from "@/theme/theme";
 
 const MIN_JOUEURS = 4;
 const MAX_LONGUEUR_PRENOM = 20;
@@ -63,7 +63,7 @@ export default function ConfigurationTribunal() {
 
 const styles = StyleSheet.create({
   conteneur: { flex: 1, backgroundColor: couleurs.fond, padding: 20, gap: 16 },
-  titre: { color: couleurs.texte, fontSize: 20, fontWeight: "800", marginTop: 8 },
+  titre: { color: couleurs.texte, fontSize: 20, fontFamily: police.bold, marginTop: 8 },
   liste: { gap: 10 },
   ligne: { flexDirection: "row", alignItems: "center", gap: 10 },
   champ: {
@@ -73,11 +73,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     color: couleurs.texte,
+    fontFamily: police.medium,
   },
   retirer: { color: couleurs.danger, fontSize: 18, paddingHorizontal: 6 },
   boutonSecondaire: { borderWidth: 1, borderColor: couleurs.texteAttenue, borderRadius: 12, paddingVertical: 12, alignItems: "center" },
-  texteSecondaire: { color: couleurs.texteAttenue },
+  texteSecondaire: { color: couleurs.texteAttenue, fontFamily: police.semiBold },
   bouton: { backgroundColor: couleurs.accent, borderRadius: 14, paddingVertical: 14, alignItems: "center", marginTop: "auto" },
   boutonDesactive: { opacity: 0.4 },
-  texteBouton: { color: "#0E0E14", fontWeight: "800", fontSize: 15 },
+  texteBouton: { color: "#0E0E14", fontFamily: police.bold, fontSize: 15 },
 });

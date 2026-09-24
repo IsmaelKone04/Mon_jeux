@@ -1,5 +1,5 @@
 export const couleurs = {
-  fond: "#0E0E14",
+  fond: "#0A0A0F",
   fondCarte: "#1A1A24",
   texte: "#F5F5F7",
   texteAttenue: "#9C9CB0",
@@ -10,6 +10,13 @@ export const couleurs = {
   danger: "#E74C3C",
 } as const;
 
+export const police = {
+  regular: "Fredoka_400Regular",
+  medium: "Fredoka_500Medium",
+  semiBold: "Fredoka_600SemiBold",
+  bold: "Fredoka_700Bold",
+} as const;
+
 export const paliers = {
   palier1: { label: "Palier 1 — Fun", couleur: "#2ECC71" },
   palier2: { label: "Palier 2 — Corsé", couleur: "#FFD166" },
@@ -18,8 +25,8 @@ export const paliers = {
 } as const;
 
 export const categories = {
-  couple: { label: "Couple", icone: "❤️" },
-  amis: { label: "Amis", icone: "🎉" },
-  famille: { label: "Famille", icone: "🏠" },
-  global: { label: "Global", icone: "🌍" },
+  couple: { label: "Couple", icone: "❤️", degrade: ["#FF5FA2", "#B455F2"] as const },
+  amis: { label: "Amis", icone: "🎉", degrade: ["#FFC24B", "#FF5F6D"] as const },
+  famille: { label: "Famille", icone: "🏠", degrade: ["#4FD3C4", "#3AA0FF"] as const },
+  global: { label: "Global", icone: "🌍", degrade: ["#6C63FF", "#B455F2"] as const },
 } as const;
