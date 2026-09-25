@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import type { Categorie, PalierKey } from "@/types/questions";
 import type { ModeQuestionPerso } from "@/types/questionsPerso";
@@ -53,7 +54,7 @@ export default function EcranMesQuestions() {
             onPress={() => setCat(c)}
           >
             <Text style={styles.textePuce}>
-              {categories[c].icone} {categories[c].label}
+              <Ionicons name={categories[c].icone} size={12} color={couleurs.texte} /> {categories[c].label}
             </Text>
           </Pressable>
         ))}

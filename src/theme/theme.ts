@@ -25,8 +25,8 @@ export const paliers = {
 } as const;
 
 export const categories = {
-  couple: { label: "Couple", icone: "❤️", degrade: ["#FF5FA2", "#B455F2"] as const },
-  amis: { label: "Amis", icone: "🎉", degrade: ["#FFC24B", "#FF5F6D"] as const },
-  famille: { label: "Famille", icone: "🏠", degrade: ["#4FD3C4", "#3AA0FF"] as const },
-  global: { label: "Global", icone: "🌍", degrade: ["#6C63FF", "#B455F2"] as const },
+  couple: { label: "Couple", icone: "heart-outline", degrade: ["#FF5FA2", "#B455F2"] as const },
+  amis: { label: "Amis", icone: "sparkles-outline", degrade: ["#FFC24B", "#FF5F6D"] as const },
+  famille: { label: "Famille", icone: "home-outline", degrade: ["#4FD3C4", "#3AA0FF"] as const },
+  global: { label: "Global", icone: "earth-outline", degrade: ["#6C63FF", "#B455F2"] as const },
 } as const;

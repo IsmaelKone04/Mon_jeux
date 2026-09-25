@@ -34,7 +34,7 @@ export default function RacineLayout() {
           headerShadowVisible: false,
         }}
       >
-        <Stack.Screen name="index" options={{ title: "Mon Jeu" }} />
+        <Stack.Screen name="index" options={{ title: "Mon Jeu", headerShown: false }} />
         <Stack.Screen name="parametres" options={{ title: "Paramètres" }} />
         <Stack.Screen name="mes-questions" options={{ title: "Mes questions" }} />
         <Stack.Screen name="categorie/[cat]" options={{ title: "Choisir un mode" }} />

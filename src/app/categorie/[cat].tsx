@@ -1,14 +1,16 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import type { Categorie } from "@/types/questions";
 import { categories, couleurs, police } from "@/theme/theme";
+import { HaloCarte } from "@/components/HaloCarte";
 
-const MODES: { cle: string; route: string; label: string; description: string }[] = [
-  { cle: "tuPreferes", route: "jeu/tu-preferes", label: "Tu Préfères", description: "Choisis entre deux options, une carte à la fois." },
-  { cle: "actionOuVerite", route: "jeu/action-verite", label: "Action ou Vérité", description: "Relève un défi ou réponds sans filtre." },
-  { cle: "tribunal", route: "jeu/tribunal-setup", label: "Le Tribunal des Dilemmes", description: "Un accusé, deux avocats, un jury à convaincre." },
+const MODES: { cle: string; route: string; label: string; description: string; icone: keyof typeof Ionicons.glyphMap }[] = [
+  { cle: "tuPreferes", route: "jeu/tu-preferes", label: "Tu Préfères", description: "Choisis entre deux options, une carte à la fois.", icone: "help-circle-outline" },
+  { cle: "actionOuVerite", route: "jeu/action-verite", label: "Action ou Vérité", description: "Relève un défi ou réponds sans filtre.", icone: "flame-outline" },
+  { cle: "tribunal", route: "jeu/tribunal-setup", label: "Le Tribunal des Dilemmes", description: "Un accusé, deux avocats, un jury à convaincre.", icone: "hammer-outline" },
 ];
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -28,22 +30,26 @@ function CarteMode({ mode, cat, degrade }: { mode: (typeof MODES)[number]; cat: 
   };
 
   return (
-    <AnimatedPressable
-      style={[{ shadowColor: degrade[0] }, styles.carteEnveloppe, styleAnime]}
-      onPressIn={surAppuiDebut}
-      onPressOut={surAppuiFin}
-      onPress={() => router.push({ pathname: `/${mode.route}` as never, params: { cat } })}
-    >
-      <LinearGradient
-        colors={degrade as [string, string, ...string[]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.carte}
+    <View style={styles.enveloppeExterne}>
+      <HaloCarte couleur={degrade[0]} />
+      <AnimatedPressable
+        style={[styles.carteEnveloppe, styleAnime]}
+        onPressIn={surAppuiDebut}
+        onPressOut={surAppuiFin}
+        onPress={() => router.push({ pathname: `/${mode.route}` as never, params: { cat } })}
       >
-        <Text style={styles.libelle}>{mode.label}</Text>
-        <Text style={styles.description}>{mode.description}</Text>
-      </LinearGradient>
-    </AnimatedPressable>
+        <LinearGradient
+          colors={degrade as [string, string, ...string[]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.carte}
+        >
+          <Ionicons name={mode.icone} size={32} color="rgba(255,255,255,0.85)" />
+          <Text style={styles.libelle}>{mode.label}</Text>
+          <Text style={styles.description}>{mode.description}</Text>
+        </LinearGradient>
+      </AnimatedPressable>
+    </View>
   );
 }
 
@@ -54,7 +60,7 @@ export default function ChoixMode() {
   return (
     <View style={styles.conteneur}>
       <Text style={styles.titre}>
-        {categorie.icone} {categorie.label}
+        <Ionicons name={categorie.icone} size={24} color={couleurs.texte} /> {categorie.label}
       </Text>
       <View style={styles.liste}>
         {MODES.map((mode) => (
@@ -69,14 +75,8 @@ const styles = StyleSheet.create({
   conteneur: { flex: 1, backgroundColor: couleurs.fond, padding: 20, gap: 20 },
   titre: { color: couleurs.texte, fontSize: 26, fontFamily: police.bold, marginTop: 8 },
   liste: { gap: 16, flex: 1 },
-  carteEnveloppe: {
-    flex: 1,
-    borderRadius: 28,
-    shadowOpacity: 0.4,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
-  },
+  enveloppeExterne: { flex: 1 },
+  carteEnveloppe: { flex: 1, borderRadius: 28 },
   carte: { flex: 1, borderRadius: 28, padding: 24, justifyContent: "center", gap: 8 },
   libelle: { color: "#fff", fontSize: 22, fontFamily: police.bold },
   description: { color: "rgba(255,255,255,0.85)", fontSize: 14, fontFamily: police.medium },

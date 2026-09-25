@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Defs, LinearGradient as SvgLinearGradient, Path, Stop } from "react-native-svg";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { captureRef } from "react-native-view-shot";
@@ -15,8 +17,10 @@ import { useDemarragePartie, piocherSansRepetition } from "@/hooks/useHistorique
 import { useQuestionsPersonnelles } from "@/hooks/useQuestionsPersonnelles";
 import { SelecteurPalier } from "@/components/SelecteurPalier";
 
-const DEGRADE_A = ["#FF5F6D", "#FF9966"] as const;
-const DEGRADE_B = ["#3AA0FF", "#6C63FF"] as const;
+const DEGRADE_A = ["#FF8C42", "#F0295C"] as const;
+const DEGRADE_B = ["#3B9BF0", "#3D5EFF"] as const;
+// Vague organique approximative (viewBox 0-100), pas un tracé exact de l'app de référence.
+const CHEMIN_VAGUE = "M0,0 L100,0 L100,48 C75,62 50,40 25,54 C12,60 6,52 0,58 Z";
 
 export default function EcranTuPreferes() {
   const { cat } = useLocalSearchParams<{ cat: Categorie }>();
@@ -129,24 +133,27 @@ function PartieTuPreferes({
     <View style={styles.conteneur}>
       <View ref={carteRef} collapsable={false} style={styles.scene}>
         <LinearGradient colors={DEGRADE_B} style={StyleSheet.absoluteFill} />
-        <LinearGradient
-          colors={DEGRADE_A}
-          style={styles.formeDiagonale}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-        />
+        <Svg style={styles.formeVague} viewBox="0 0 100 100" preserveAspectRatio="none">
+          <Defs>
+            <SvgLinearGradient id="degradeVague" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={DEGRADE_A[0]} />
+              <Stop offset="1" stopColor={DEGRADE_A[1]} />
+            </SvgLinearGradient>
+          </Defs>
+          <Path d={CHEMIN_VAGUE} fill="url(#degradeVague)" />
+        </Svg>
 
-        <Pressable
-          style={styles.zoneChoix}
-          onPress={() => selectionner("A")}
-        >
-          <Text style={[styles.titreEcran, { top: insets.top + 68 }]}>Tu préfères</Text>
+        <Pressable style={styles.zoneChoix} onPress={() => selectionner("A")}>
           <Animated.Text style={[styles.texteChoix, styleAnimeA]}>{texteA}</Animated.Text>
         </Pressable>
 
         <Pressable style={[styles.zoneChoix, styles.zoneChoixBas]} onPress={() => selectionner("B")}>
           <Animated.Text style={[styles.texteChoix, styleAnimeB]}>{texteB}</Animated.Text>
         </Pressable>
+
+        <Text pointerEvents="none" style={[styles.titreEcran, { top: insets.top + 78 }]}>
+          Tu préfères
+        </Text>
 
         <View style={styles.pastilleOu}>
           <Text style={styles.texteOu}>OU</Text>
@@ -177,11 +184,8 @@ function PartieTuPreferes({
           </Pressable>
         )}
         <View style={styles.ligneBoutons}>
-          <Pressable style={styles.boutonRond} onPress={() => router.back()}>
-            <Text style={styles.iconeBoutonRond}>←</Text>
-          </Pressable>
-          <Pressable style={styles.boutonSecondaire} onPress={terminerSoiree}>
-            <Text style={styles.texteSecondaire}>Terminer</Text>
+          <Pressable style={styles.boutonRond} onPress={() => router.back()} onLongPress={terminerSoiree}>
+            <Ionicons name="arrow-back" size={18} color="#fff" />
           </Pressable>
           {choix ? (
             <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} style={styles.boutonFlex}>
@@ -190,12 +194,10 @@ function PartieTuPreferes({
               </Pressable>
             </Animated.View>
           ) : (
-            <View style={[styles.boutonFlex, styles.boutonEnAttente]}>
-              <Text style={styles.texteEnAttente}>Fais ton choix ⤴</Text>
-            </View>
+            <View style={[styles.boutonFlex, styles.boutonEnAttente]} />
           )}
           <Pressable style={styles.boutonRond} onPress={partagerCarte}>
-            <Text style={styles.iconeBoutonRond}>⇧</Text>
+            <Ionicons name="share-outline" size={18} color="#fff" />
           </Pressable>
         </View>
       </View>
@@ -206,13 +208,12 @@ function PartieTuPreferes({
 const styles = StyleSheet.create({
   conteneur: { flex: 1, backgroundColor: couleurs.fond },
   scene: { flex: 1, overflow: "hidden" },
-  formeDiagonale: {
+  formeVague: {
     position: "absolute",
-    top: -80,
-    left: -60,
-    right: -60,
-    height: "72%",
-    transform: [{ rotate: "-6deg" }],
+    top: 0,
+    left: 0,
+    right: 0,
+    height: "100%",
   },
   zoneChoix: {
     position: "absolute",
@@ -228,10 +229,13 @@ const styles = StyleSheet.create({
   zoneChoixBas: { top: "56%", height: "44%" },
   titreEcran: {
     position: "absolute",
-    color: "rgba(255,255,255,0.85)",
-    fontFamily: police.semiBold,
-    fontSize: 17,
-    letterSpacing: 0.5,
+    left: 0,
+    right: 0,
+    textAlign: "center",
+    color: "#fff",
+    fontFamily: police.bold,
+    fontSize: 38,
+    letterSpacing: 0.3,
   },
   texteChoix: {
     color: "#fff",
@@ -306,32 +310,20 @@ const styles = StyleSheet.create({
   ligneBoutons: { flexDirection: "row", gap: 10, alignItems: "center" },
   boutonFlex: { flex: 1 },
   boutonRond: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: "rgba(255,255,255,0.18)",
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "rgba(255,255,255,0.2)",
     alignItems: "center",
     justifyContent: "center",
   },
-  iconeBoutonRond: { color: "#fff", fontSize: 18, fontFamily: police.bold },
-  boutonSecondaire: {
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
-    borderRadius: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    justifyContent: "center",
-  },
-  texteSecondaire: { color: "#fff", fontSize: 12, fontFamily: police.semiBold },
-  bouton: { backgroundColor: "#fff", borderRadius: 14, paddingVertical: 14, alignItems: "center" },
+  bouton: { backgroundColor: "#fff", borderRadius: 24, paddingVertical: 14, alignItems: "center" },
   texteBouton: { color: "#14141C", fontFamily: police.bold, fontSize: 15 },
   boutonEnAttente: {
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: "center",
+    height: 48,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.3)",
+    borderColor: "rgba(255,255,255,0.25)",
     borderStyle: "dashed",
   },
-  texteEnAttente: { color: "rgba(255,255,255,0.7)", fontFamily: police.medium, fontSize: 13 },
 });
